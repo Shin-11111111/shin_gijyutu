@@ -353,6 +353,7 @@ $("go").onclick = async () => {
 
     if (now() >= endMs + CONFIG.GRACE_SEC * 1000){ endTest(); return; }
     active = true;
+    keepAwake();
     $("who").textContent = getName();
     if (now() < startMs){
       const h = document.createElement("h1"); h.textContent = CONFIG.TITLE;
@@ -389,9 +390,21 @@ function loop(){
   $("timer").textContent = fmt(left);
   bar.className = danger ? "danger" : warn ? "warn" : "";
 }
-
+let wakeLock = null;
+async function keepAwake(){
+  try{
+    if (!("wakeLock" in navigator) || wakeLock) return;
+    wakeLock = await navigator.wakeLock.request("screen");
+    wakeLock.addEventListener("release", () => { wakeLock = null; });
+  }catch(e){ wakeLock = null; }
+}
+function releaseAwake(){
+  try{ if (wakeLock) wakeLock.release(); }catch(e){}
+  wakeLock = null;
+}
 function endTest(){
   finished = true; active = false; clearInterval(tick);
+  releaseAwake();
   exitFs();
   $("frame").src = "about:blank";
   $("grace").style.display = "none"; $("exam").classList.remove("over"); $("notePanel").style.display = "none";
@@ -439,6 +452,7 @@ function fsLost(){
 document.addEventListener("fullscreenchange", fsLost);
 document.addEventListener("webkitfullscreenchange", fsLost);
 document.addEventListener("visibilitychange", () => { if (document.hidden) violation("他のタブ・アプリへ切替"); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && active && !finished) keepAwake(); });
 document.addEventListener("contextmenu", e => { if (active) e.preventDefault(); });
 
 $("unlock").onclick = async () => {
@@ -457,6 +471,7 @@ $("unlock").onclick = async () => {
   $("lock").style.display = "none";
   $("exam").style.display = "block";
   active = true;
+  keepAwake();
 };
 </script>
 </body>
