@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>提出物QR管理</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js"></script>
+<style>
+:root{--bg:#eef1f4;--sf:#fff;--tx:#18222c;--mu:#66727e;--bd:#d5dbe1;--ac:#1f5a4a;--ac2:#e3f0eb;--ng:#b83a2c;--ng2:#f8e6e3;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12181e;--sf:#1b242c;--tx:#e8edf1;--mu:#92a0ac;--bd:#2f3b46;--ac:#5fc2a2;--ac2:#1d3a31;--ng:#f08a7c;--ng2:#43231f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12181e;--sf:#1b242c;--tx:#e8edf1;--mu:#92a0ac;--bd:#2f3b46;--ac:#5fc2a2;--ac2:#1d3a31;--ng:#f08a7c;--ng2:#43231f;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.6 "BIZ UDPGothic","Hiragino Sans","Yu Gothic",Meiryo,sans-serif;min-height:100vh}
+#app{max-width:760px;margin:0 auto;padding:12px 14px 80px}
+h1{font-size:20px;margin:6px 0 10px}
+h2{font-size:16px;margin:18px 0 8px}
+nav{display:flex;gap:4px;background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:4px;position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+nav button{flex:1;border:0;background:none;color:var(--mu);padding:9px 2px;border-radius:7px;font:inherit;font-weight:700;cursor:pointer}
+nav button.on{background:var(--ac);color:#fff}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:12px;margin-top:12px}
+input,select,textarea,button{font:inherit;color:var(--tx)}
+input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg)}
+textarea{min-height:90px}
+.g{display:grid;gap:8px}.g4{grid-template-columns:.9fr 1fr .8fr 1.6fr}.g4 input{padding:9px 6px;min-width:0}
+.btn{border:1px solid var(--ac);background:var(--ac);color:#fff;border-radius:8px;padding:9px 14px;font-weight:700;cursor:pointer}
+.btn.s{background:none;color:var(--ac)}
+.btn.d{background:none;color:var(--ng);border-color:var(--ng)}
+.btn.arm{background:var(--ng);color:#fff}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.mu{color:var(--mu);font-size:13px}
+.hide{display:none}
+#sbox{position:sticky;top:calc(env(safe-area-inset-top,0px) + 58px);z-index:4;background:var(--bg);padding:10px 0 4px}
+#vw{position:relative;background:#000;border-radius:10px;overflow:hidden;height:150px;margin-bottom:8px}
+#sbox #res{margin-top:0;padding:10px 12px}
+.row.hl{animation:hl 1.8s ease-out}
+@keyframes hl{from{background:var(--ac2)}to{background:transparent}}
+@media(prefers-reduced-motion:reduce){.row.hl{animation:none;background:var(--ac2)}}
+#vw video{width:100%;height:100%;object-fit:cover}
+#vw:after{content:"";position:absolute;inset:18% 22%;border:3px solid rgba(255,255,255,.85);border-radius:12px;pointer-events:none}
+#res{margin-top:10px;padding:14px;border-radius:10px;font-weight:700;background:var(--bg);border:1px solid var(--bd)}
+#res.ok{background:var(--ac2);border-color:var(--ac);color:var(--ac)}
+#res.ng{background:var(--ng2);border-color:var(--ng);color:var(--ng)}
+.row{display:flex;align-items:center;gap:8px;padding:9px 4px;border-bottom:1px solid var(--bd)}
+.row:last-child{border:0}
+.row .n{flex:1;min-width:0}
+.row .n small{display:block;color:var(--mu)}
+.tag{font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--ng2);color:var(--ng)}
+.tag.ok{background:var(--ac2);color:var(--ac)}
+.prog{height:8px;background:var(--bd);border-radius:9px;overflow:hidden;margin:6px 0}
+.prog i{display:block;height:100%;background:var(--ac)}
+.empty{padding:18px 6px;text-align:center;color:var(--mu)}
+#sheet{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(var(--w,120px),1fr));margin-top:10px}
+.lb{background:#fff;color:#000;border:1px dashed #888;border-radius:6px;padding:8px;text-align:center;break-inside:avoid}
+.lb svg{width:100%;height:auto;display:block;margin:0 auto}
+.lb b{display:block;font-size:13px;margin-top:4px;line-height:1.3}
+.lb span{font-size:11px;color:#444}
+@media print{
+ body *{visibility:hidden}
+ #sheet,#sheet *{visibility:visible}
+ #sheet{position:absolute;left:0;top:0;width:100%;margin:0;grid-template-columns:repeat(4,1fr)}
+ body{background:#fff}
+}
+/* ---- refined ui ---- */
+:root{--onac:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--onac:#0b2a21}}
+:root[data-theme="dark"]{--onac:#0b2a21}
+body{font-size:16px;line-height:1.55;letter-spacing:.01em}
+#app{padding:14px 14px 112px}
+h1{font-size:22px;font-weight:800;margin:4px 2px 4px;letter-spacing:.02em}
+h1:before{content:"";display:inline-block;width:6px;height:1em;background:var(--ac);border-radius:3px;margin-right:10px;vertical-align:-.12em}
+h2{font-size:17px;font-weight:800}
+.mu{font-size:14px}
+
+/* bottom tab bar */
+nav{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:20;justify-content:center;gap:6px;border:0;border-top:1px solid var(--bd);border-radius:0;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));box-shadow:0 -4px 16px rgba(0,0,0,.08)}
+nav button{max-width:170px;min-height:48px;font-size:15px;border-radius:10px}
+nav button.on{background:var(--ac);color:var(--onac)}
+
+/* cards and fields */
+.card{border-radius:14px;padding:16px;margin-top:14px;box-shadow:0 1px 2px rgba(20,30,40,.06)}
+input,select,textarea{font-size:16px;min-height:46px;border:1.5px solid var(--bd);border-radius:10px;background:var(--sf)}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid color-mix(in srgb,var(--ac) 35%,transparent);border-color:var(--ac)}
+input[type=checkbox]{width:20px!important;min-height:20px;height:20px;accent-color:var(--ac);vertical-align:-4px;margin-right:4px}
+
+/* buttons */
+.btn{min-height:46px;padding:10px 16px;border-radius:10px;font-size:15px;color:var(--onac);display:inline-flex;align-items:center;justify-content:center;text-align:center;transition:transform .08s}
+.btn:active{transform:scale(.97)}
+.btn:focus-visible,nav button:focus-visible{outline:3px solid color-mix(in srgb,var(--ac) 40%,transparent);outline-offset:2px}
+.btn.s{color:var(--ac);background:var(--sf);border-width:1.5px}
+.btn.d{color:var(--ng);background:var(--sf);border-width:1.5px}
+.btn.arm{background:var(--ng);color:#fff}
+.row .btn{min-height:38px;padding:6px 12px;font-size:14px}
+#cam,#p-scan label.btn{flex:1 1 140px}
+
+/* scanner */
+#sbox{top:calc(env(safe-area-inset-top,0px) + 4px);margin:0 -14px;padding:10px 14px 10px;border-bottom:1px solid var(--bd);box-shadow:0 6px 12px -8px rgba(0,0,0,.25)}
+#vw{height:170px}
+#res{font-size:17px;line-height:1.4;padding:12px 14px;border-left:6px solid var(--bd);border-radius:10px}
+#res.ok{border-left-color:var(--ac)}
+#res.ng{border-left-color:var(--ng)}
+
+/* status list */
+#stat>b{font-size:18px}
+.prog{height:12px;border-radius:99px}
+.prog i{border-radius:99px;transition:width .4s}
+.row .n{font-weight:700}
+.row .n small{font-weight:400;font-size:13px}
+.row[data-a=tg]{background:var(--sf);border:1px solid var(--bd);border-left:6px solid var(--ng);border-radius:10px;margin-top:8px;padding:10px 12px}
+.row[data-a=tg]:has(.tag.ok){background:var(--ac2);border-left-color:var(--ac)}
+.tag{font-size:13px;padding:4px 12px;border:1px solid var(--ng)}
+.tag.ok{border-color:var(--ac)}
+.empty{border:1.5px dashed var(--bd);border-radius:10px;margin:8px 0;padding:22px 12px}
+@keyframes hl{from{box-shadow:0 0 0 4px var(--ac)}to{box-shadow:0 0 0 0 transparent}}
+@media(min-width:700px){nav button{font-size:16px}}
+.mrow{display:flex;gap:8px;align-items:stretch;margin-top:10px}
+.mrow .g{flex:1;min-width:0;grid-template-columns:1fr 1fr}
+.mrow .btn{min-height:0;padding:0 20px;font-size:16px}
+#rd{position:fixed;left:0;top:0;width:1px;height:1px;min-height:0;padding:0;border:0;opacity:0;pointer-events:none;outline:none;font-size:16px}
+.rst{margin-top:10px;padding:9px 12px;border-radius:10px;font-weight:700;font-size:14px;background:var(--bg);border:1px solid var(--bd);color:var(--mu);cursor:pointer}
+.rst:before{content:"○ "}
+.rst.on{background:var(--ac2);border-color:var(--ac);color:var(--ac)}
+.rst.on:before{content:"● "}
+</style>
+</head>
+<body>
+<div id="app">
+<h1>提出物QR管理</h1>
+<nav id="nav">
+ <button data-a="tab" data-id="scan" class="on">読み取り</button>
+ <button data-a="tab" data-id="roster">名簿</button>
+ <button data-a="tab" data-id="qr">QR印刷</button>
+ <button data-a="tab" data-id="task">課題</button>
+</nav>
+
+<section id="p-scan">
+ <div class="card">
+  <select id="ts"></select>
+  <div class="bar"><button class="btn" id="cam" data-a="cam">カメラで読み取る</button></div>
+  <input id="rd" inputmode="none" aria-label="バーコードリーダー用" autocomplete="off" autocapitalize="off" spellcheck="false">
+  <div id="rst" class="rst"></div>
+  <p class="mu" style="margin:4px 0 0">リーダーで読み取ると自動で記録します。日本語入力がオンのままでも、英数字のデータは読み取れます。</p>
+  <canvas id="cv" class="hide"></canvas>
+  <div class="mrow">
+   <div class="g"><input id="mg" placeholder="学年 例:1" inputmode="numeric" autocomplete="off"><input id="mc" placeholder="クラス 例:A" autocomplete="off"><input id="mn" placeholder="番号 例:12" inputmode="numeric" autocomplete="off"><input id="mm" placeholder="名前" autocomplete="off"></div>
+   <button class="btn" data-a="man">記録</button>
+  </div>
+  <p class="mu" style="margin:6px 0 0">手入力は、入力した枠すべてに当てはまる生徒を記録します。重複するときは、クラスと名前、番号と名前などを組み合わせてください。課題に対象があるときは、その中から探して、学年とクラスを自動で入れます。学年・クラス・番号は「年」「組」「番」を付けず、半角で入力します(例:1、A、12)。</p>
+ </div>
+ <div id="sbox">
+  <div id="vw" class="hide"><video id="v" playsinline muted></video></div>
+  <div id="res">課題を選んでQRコードを読み取ってください</div>
+ </div>
+ <div class="card" id="stat"></div>
+</section>
+
+<section id="p-roster" class="hide">
+ <div class="card">
+  <h2 style="margin-top:0">生徒を追加</h2>
+  <div class="g g4"><input id="ng" placeholder="学年" inputmode="numeric" autocomplete="off"><input id="nc" placeholder="クラス" autocomplete="off"><input id="ni" placeholder="番号" inputmode="numeric" autocomplete="off"><input id="nn" placeholder="名前" autocomplete="off"></div>
+  <p class="mu" style="margin:6px 0 0">学年・クラス・番号は「年」「組」「番」を付けず、半角で入力します(例:1、A、12)。</p>
+  <div class="bar"><button class="btn" data-a="addS">追加・更新</button></div>
+ </div>
+ <div class="card">
+  <h2 style="margin-top:0">まとめて登録</h2>
+  <p class="mu" style="margin:0 0 6px">CSVは「学年,クラス,番号,名前」の順です。名簿を書き出して編集し、取り込めます。名簿が空のときは見本をダウンロードします。</p>
+  <div class="bar" style="margin:0 0 10px"><button class="btn s" data-a="dl">CSVをダウンロード</button>
+   <label class="btn s" style="cursor:pointer">CSVをアップロード<input type="file" id="csv" accept=".csv,text/csv,text/plain" class="hide"></label></div>
+  <p class="mu" style="margin:0 0 6px">貼り付けて登録することもできます(エクセルからのコピーも可)。</p>
+  <textarea id="imp" placeholder="1年,A組,1,山田 太郎&#10;1年,A組,2,佐藤 花子"></textarea>
+  <div class="bar"><button class="btn" data-a="imp">貼り付けた内容を登録</button></div>
+  <p class="mu" id="imsg" style="margin:8px 0 0"></p>
+ </div>
+ <div class="card"><div class="bar" style="margin:0"><select id="rf" style="flex:1 1 150px"></select><input id="rs" placeholder="名前・番号で検索" style="flex:1 1 150px" autocomplete="off"></div></div>
+ <div class="card" id="rl"></div>
+</section>
+
+<section id="p-qr" class="hide">
+ <div class="card">
+  <div class="g" style="grid-template-columns:1fr 1fr">
+   <select id="qc"></select>
+   <select id="qs"><option value="100">小</option><option value="130" selected>中</option><option value="180">大</option></select>
+  </div>
+  <p class="mu" id="qn" style="margin:8px 0 0"></p>
+  <p class="mu" style="margin:4px 0 0">印刷するときは、このページの右上メニューにある「Export」から「PDF」を選び、PDFを印刷してください。</p>
+ </div>
+ <div id="sheet"></div>
+</section>
+
+<section id="p-task" class="hide">
+ <div class="card">
+  <h2 style="margin-top:0">課題を追加</h2>
+  <input id="tt" placeholder="例:漢字ドリル p.12" autocomplete="off">
+  <div class="bar"><select id="tg" style="flex:1"></select><button class="btn" data-a="addT">追加</button></div>
+  <p class="mu" style="margin:6px 0 0">提出する生徒(対象)を選びます。学年やクラスの選択肢は、名簿に登録した内容から作られます。</p>
+ </div>
+ <div class="card" id="tl"></div>
+ <div class="card">
+  <h2 style="margin-top:0">バックアップと復元</h2>
+  <p class="mu" style="margin:0 0 8px">データはこのブラウザの中に保存されています。ブラウザのデータ削除や端末の変更で消えることがあるため、提出状況をCSVで保存しておくと安心です。</p>
+  <div class="bar" style="margin:0 0 8px"><button class="btn" data-a="bkd">提出状況をCSVでダウンロード</button>
+   <label class="btn s" style="cursor:pointer">CSVから復元<input type="file" id="bkf" accept=".csv,text/csv,text/plain" class="hide"></label></div>
+  <p class="mu" id="bkm" style="margin:0"></p>
+  <textarea id="bkt" class="hide" style="margin-top:8px" placeholder="バックアップCSVをここに貼り付けて復元できます"></textarea>
+  <div class="bar hide" id="bkb"><button class="btn s" data-a="bkr">貼り付けたCSVから復元</button></div>
+ </div>
+</section>
+</div>
+
+<script>
+qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8'];
+const K='qr-submissions-v1';
+let D={roster:[],tasks:[],subs:[],cur:null};
+try{const s=localStorage.getItem(K);if(s)D=Object.assign(D,JSON.parse(s))}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(D))}catch(e){res('このブラウザでは保存できませんでした','ng')}};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const cmp=(a,b)=>String(a||'').localeCompare(String(b||''),'ja',{numeric:true});
+const sorted=()=>[...D.roster].sort((a,b)=>cmp(a.grade,b.grade)||cmp(a.cls,b.cls)||cmp(a.num,b.num));
+const lbl=s=>[suf(s.grade,'年'),suf(s.cls,'組'),suf(s.num,'番')].filter(Boolean).join(' ');
+const gc=s=>[suf(s.grade,'年'),suf(s.cls,'組')].filter(Boolean).join(' ');
+const tgL=t=>{const g=t.g||'',c=t.c||'';return !g&&!c?'全員':g&&!c?suf(g,'年')+' 全体':g&&c?suf(g,'年')+' '+suf(c,'組'):suf(c,'組')+' のみ'};
+const tgP=x=>{const r=tgP0(x);return{g:lt(r.g),c:lt(r.c)}};
+const tgP0=x=>{x=(x||'').trim();let m;if(!x||x==='全員')return{g:'',c:''};if(m=x.match(/^(.+) 全体$/))return{g:m[1],c:''};if(m=x.match(/^(.+) のみ$/))return{g:'',c:m[1]};const i=x.indexOf(' ');return i<0?{g:x,c:''}:{g:x.slice(0,i),c:x.slice(i+1)}};
+const inTg=(t,s)=>(!t.g||s.grade===t.g)&&(!t.c||s.cls===t.c);
+const tgKey=t=>(t.g||'')+'|'+(t.c||'');
+function tgOpts(){const o=[{g:'',c:''}],gs=[...new Set(D.roster.map(s=>s.grade).filter(Boolean))].sort(cmp);
+ gs.forEach(g=>{o.push({g,c:''});[...new Set(D.roster.filter(s=>s.grade===g&&s.cls).map(s=>s.cls))].sort(cmp).forEach(c=>o.push({g,c}))});
+ [...new Set(D.roster.filter(s=>!s.grade&&s.cls).map(s=>s.cls))].sort(cmp).forEach(c=>o.push({g:'',c}));return o}
+function renderTg(){const sel=$('#tg'),cur=sel.value;sel.innerHTML=tgOpts().map(t=>`<option value="${esc(tgKey(t))}" ${tgKey(t)===cur?'selected':''}>${esc(tgL(t))}</option>`).join('')}
+function renderRf(){const s=$('#rf'),cur=s.value;s.innerHTML=tgOpts().map(t=>`<option value="${esc(tgKey(t))}" ${tgKey(t)===cur?'selected':''}>${t.g||t.c?esc(tgL(t)):'全員を表示'}</option>`).join('')}
+function bkMsg(){$('#bkm').textContent='最終バックアップ:'+(D.bk?fd(D.bk):'まだありません')}
+D.roster.forEach(s=>{if(s.num===undefined){s.num=s.id;s.grade=s.grade||''}});
+const lt=v=>String(v==null?'':v).normalize('NFKC').trim().replace(/[年組番]$/,'');
+const suf=(v,x)=>v?(/^[A-Za-z0-9]+$/.test(v)?v+x:v):'';
+const normId=v=>{const p=String(v).normalize('NFKC').split('-');return p.length===3?p.map(lt).join('-'):String(v)};
+D.roster.forEach(s=>{
+ const og=s.grade||'',oc=s.cls||'',on=s.num,g=lt(og),c=lt(oc),n=lt(on);
+ if(g!==og||c!==oc||n!==on){
+  if(s.id===[og,oc,on].join('-')){const id=[g,c,n].join('-');D.subs.forEach(x=>{if(x.s===s.id)x.s=id});s.id=id}
+  s.grade=g;s.cls=c;s.num=n;
+ }
+});
+D.tasks.forEach(t=>{t.g=lt(t.g);t.c=lt(t.c)});
+const has=(sid,tid)=>D.subs.some(x=>x.s===sid&&x.t===tid);
+let armed=null,tab='scan',onlyNg=false;
+
+function res(t,c){const r=$('#res');r.textContent=t;r.className=c||''}
+
+/* ---- scan ---- */
+function handle(raw){
+ const id=String(raw).trim().replace(/^STU:/i,'');
+ if(!id)return;
+ if(!D.cur||!D.tasks.some(t=>t.id===D.cur)){res('先に課題を選んでください','ng');return}
+ const byNum=D.roster.filter(x=>x.num===id);
+ const id2=normId(id);
+ const s=D.roster.find(x=>x.id===id||x.id===id2)||(byNum.length===1?byNum[0]:null);
+ if(!s){res(byNum.length>1?'同じ番号の生徒が複数います。学年・クラスも入力してください':'名簿にない番号です:'+id,'ng');return}
+ const tk=D.tasks.find(x=>x.id===D.cur);
+ if(tk&&!inTg(tk,s)){res(s.name+' さん('+lbl(s)+')はこの課題の対象外です(対象:'+tgL(tk)+')','ng');return}
+ if(has(s.id,D.cur)){const x=D.subs.find(z=>z.s===s.id&&z.t===D.cur);res(s.name+' さんは提出済みです('+shortT(x.at)+')','ng');flash(s.id);return}
+ D.subs.push({s:s.id,t:D.cur,at:Date.now()});save();
+ try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}
+ res('✓ '+s.name+' さん('+lbl(s)+')を記録しました '+shortT(Date.now()),'ok');
+ flash(s.id);
+}
+let hl=null;
+function flash(id){
+ hl=id;setTimeout(()=>{hl=null},1900);renderStat();focusRd();
+ const r=document.querySelector('.row.hl');if(r&&stream)r.scrollIntoView({block:'center',behavior:'smooth'});
+}
+let stream=null,last='',lastT=0;
+async function camOn(){
+ try{
+  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+  const v=$('#v');v.srcObject=stream;await v.play();
+  $('#vw').classList.remove('hide');$('#cam').textContent='カメラを止める';loop();
+ }catch(e){stream=null;res('カメラを使えません。上の手入力欄(学年・クラス・番号・名前)を使ってください','ng')}
+}
+function camOff(){
+ if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;
+ $('#vw').classList.add('hide');$('#cam').textContent='カメラで読み取る';
+}
+function loop(){
+ if(!stream)return;
+ const v=$('#v'),c=$('#cv');
+ if(v.videoWidth){
+  c.width=v.videoWidth;c.height=v.videoHeight;
+  const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(v,0,0);
+  const im=x.getImageData(0,0,c.width,c.height),r=jsQR(im.data,im.width,im.height);
+  if(r&&r.data){const n=Date.now();if(r.data!==last||n-lastT>2500){last=r.data;lastT=n;handle(r.data)}}
+ }
+ requestAnimationFrame(loop);
+}
+const kz=v=>String(v||'').normalize('NFKC').replace(/\s+/g,'');
+let filledFor;
+function syncTg(){
+ if(D.cur===filledFor)return;filledFor=D.cur;
+ const t=D.tasks.find(x=>x.id===D.cur)||{};
+ $('#mg').value=t.g||'';$('#mc').value=t.c||'';
+}
+function manual(){
+ const ids=['#mg','#mc','#mn','#mm'],f=ids.map(k=>kz($(k).value));
+ const [g,c,n,m]=f,filled=f.filter(Boolean);
+ if(!filled.length)return;
+ const clr=all=>{ids.forEach((k,i)=>{if(all||i>1)$(k).value=''});if(all){filledFor=undefined;syncTg()}$('#mn').focus()};
+ if(filled.length===1){
+  const x=D.roster.find(s=>kz(s.id)===filled[0].replace(/^STU:/i,''));
+  if(x){handle(x.id);clr(true);return}
+ }
+ const tk=D.tasks.find(x=>x.id===D.cur);
+ const mt=s=>(!g||kz(s.grade)===g)&&(!c||kz(s.cls)===c)&&(!n||kz(s.num)===n)&&(!m||kz(s.name).includes(m));
+ const L=D.roster.filter(s=>mt(s)&&(!tk||inTg(tk,s)));
+ if(!L.length){res(tk&&D.roster.some(mt)?'この課題の対象('+tgL(tk)+')の中に当てはまる生徒がいません':'当てはまる生徒がいません','ng');return}
+ if(L.length>1){res('該当が'+L.length+'人います(例:'+L.slice(0,3).map(s=>s.name).join('、')+')。クラスと名前、番号と名前など、ほかの欄も入力してください','ng');return}
+ handle(L[0].id);clr(false);
+}
+['#mg','#mc','#mn','#mm'].forEach(k=>$(k).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();manual()}}));
+const clean=v=>v.normalize('NFKC').replace(/[^A-Za-z0-9]/g,'');
+['#mg','#mc','#mn','#ng','#nc','#ni'].forEach(k=>{
+ const el=$(k),fx=()=>{const v=clean(el.value);if(v!==el.value)el.value=v};
+ el.addEventListener('input',e=>{if(!e.isComposing)fx()});
+ el.addEventListener('compositionend',fx);
+});
+function focusRd(){if(tab==='scan'){const r=$('#rd');if(r)r.focus({preventScroll:true})}}
+let rbuf='',rt=0;
+function rdKey(e){
+ if(e.key==='Enter'||e.code==='Enter'||e.code==='NumpadEnter'){
+  const v=(rbuf||$('#rd').value).trim();rbuf='';$('#rd').value='';
+  if(!v)return;
+  e.preventDefault();handle(v.replace(/^STU:?/i,''));focusRd();return;
+ }
+ if(e.ctrlKey||e.metaKey||e.altKey)return;
+ const c=e.code||'';let ch='';
+ if(e.key.length===1&&!e.isComposing&&e.keyCode!==229)ch=e.key;
+ else if(/^Digit\d$/.test(c))ch=c.slice(5);
+ else if(/^Numpad\d$/.test(c))ch=c.slice(6);
+ else if(/^Key[A-Z]$/.test(c)){ch=c.slice(3);if(e.shiftKey===e.getModifierState('CapsLock'))ch=ch.toLowerCase()}
+ else if(c==='Minus'||c==='NumpadSubtract')ch='-';
+ if(!ch)return;
+ const n=Date.now();if(n-rt>1000)rbuf='';rt=n;
+ rbuf+=ch;e.preventDefault();
+}
+$('#rd').addEventListener('keydown',rdKey);
+function rdState(){const on=document.activeElement===$('#rd'),b=$('#rst');b.classList.toggle('on',on);b.textContent=on?'リーダー待機中(読み取れます)':'リーダー停止中。ここをタップすると待機します'}
+$('#rd').addEventListener('focus',rdState);
+$('#rd').addEventListener('blur',()=>setTimeout(rdState,0));
+document.addEventListener('click',e=>{if(tab==='scan'&&!e.target.closest('input,select,textarea,button,label'))focusRd()});
+
+/* ---- render ---- */
+function renderStat(){
+ const el=$('#stat'),t=D.tasks.find(x=>x.id===D.cur);
+ if(!t){el.innerHTML='<div class="empty">「課題」タブで課題を追加すると、提出状況がここに出ます</div>';return}
+ if(!D.roster.length){el.innerHTML='<div class="empty">「名簿」タブで生徒を登録してください</div>';return}
+ const L=sorted().filter(s=>inTg(t,s));
+ if(!L.length){el.innerHTML='<b>'+esc(t.title)+'</b><div class="empty">この課題の対象('+esc(tgL(t))+')に当てはまる生徒がいません</div>';return}
+ const n=L.filter(s=>has(s.id,t.id)).length,p=Math.round(n/L.length*100);
+ const rows=L.filter(s=>!onlyNg||!has(s.id,t.id)).map(s=>{const o=D.subs.find(x=>x.s===s.id&&x.t===t.id);
+  return `<div class="row${s.id===hl?' hl':''}" data-a="tg" data-id="${esc(s.id)}" style="cursor:pointer"><div class="n">${esc(s.name)}<small>${esc(lbl(s))}${o?'、'+shortT(o.at)+'に提出':''}</small></div><span class="tag ${o?'ok':''}">${o?'提出済み':'未提出'}</span></div>`}).join('');
+ el.innerHTML=`<b>${esc(t.title)}</b><div class="mu">対象:${esc(tgL(t))}、提出 ${n} / ${L.length}人(${p}%)</div><div class="prog"><i style="width:${p}%"></i></div>
+ <label class="mu"><input type="checkbox" id="on" ${onlyNg?'checked':''} style="width:auto"> 未提出のみ表示</label>
+ ${rows||'<div class="empty">全員提出済みです</div>'}<div class="mu" style="margin-top:6px">行をタップすると手動で切り替えられます</div>`;
+ $('#on').onchange=e=>{onlyNg=e.target.checked;renderStat()};
+}
+function renderTaskSel(){
+ const s=$('#ts');
+ s.innerHTML=D.tasks.length?D.tasks.map(t=>`<option value="${t.id}" ${t.id===D.cur?'selected':''}>${esc(t.title)}(${esc(tgL(t))})</option>`).join(''):'<option value="">課題がありません</option>';
+}
+function renderRoster(){
+ const all=sorted(),fv=$('#rf').value,q=kz($('#rs').value);
+ const ft=fv?{g:fv.split('|')[0],c:fv.split('|')[1]}:null;
+ const L=all.filter(s=>(!ft||inTg(ft,s))&&(!q||kz(s.name+s.num+s.grade+s.cls).includes(q)));
+ $('#rl').innerHTML=`<div class="bar" style="margin:0 0 6px"><b style="flex:1">${L.length}人${all.length!==L.length?'表示(登録全'+all.length+'人)':'登録済み'}</b>${all.length?`<button class="btn d" data-a="delAll">${armed==='all'?'本当に全削除?':'名簿をすべて削除'}</button>`:''}</div>`+
+ (L.map(s=>`<div class="row"><div class="n">${esc(s.name)}<small>${esc(lbl(s))}${s.at?'、登録 '+shortT(s.at):''}</small></div><button class="btn d" data-a="delS" data-id="${esc(s.id)}">${armed==='s'+s.id?'削除する':'削除'}</button></div>`).join('')||'<div class="empty">'+(all.length?'条件に当てはまる生徒がいません':'まだ生徒がいません')+'</div>');
+}
+function renderTasks(){
+ $('#tl').innerHTML=D.tasks.map(t=>{const n=D.subs.filter(x=>x.t===t.id).length;
+  return `<div class="row"><div class="n">${esc(t.title)}<small>対象:${esc(tgL(t))}、提出 ${n}件</small></div><button class="btn d" data-a="delT" data-id="${t.id}">${armed==='t'+t.id?'削除する':'削除'}</button></div>`}).join('')||'<div class="empty">課題がありません。上から追加してください</div>';
+}
+function renderQR(){
+ const cs=[...new Set(sorted().map(gc).filter(Boolean))];
+ const sel=$('#qc'),cur=sel.value;
+ sel.innerHTML='<option value="">全員</option>'+cs.map(c=>`<option ${c===cur?'selected':''}>${esc(c)}</option>`).join('');
+ const L=sorted().filter(s=>!sel.value||gc(s)===sel.value);
+ $('#sheet').style.setProperty('--w',$('#qs').value+'px');
+ $('#qn').textContent=L.length?`${L.length}枚のラベル(QRコードには番号が入っています)`:'名簿に生徒を登録すると、ここにQRコードが並びます';
+ $('#sheet').innerHTML=L.map(s=>{const q=qrcode(0,'M');q.addData(s.id);q.make();
+  return `<div class="lb">${q.createSvgTag(3,0)}<b>${esc(s.name)}</b><span>${esc(lbl(s))}</span></div>`}).join('');
+}
+function R(){renderRf();renderTaskSel();renderStat();renderRoster();renderTasks();renderQR();renderTg();bkMsg();syncTg()}
+function arm(k,fn){if(armed===k){armed=null;fn()}else{armed=k;setTimeout(()=>{if(armed===k){armed=null;R()}},3000)}R()}
+
+/* ---- csv ---- */
+const msg=t=>{$('#imsg').textContent=t};
+function put(g,c,n,m){g=lt(g);c=lt(c);n=lt(n);m=m.trim();if(!n||!m)return false;
+ let o=D.roster.find(s=>(s.grade||'')===g&&(s.cls||'')===c&&s.num===n);
+ if(o)o.name=m;else{o={id:[g,c,n].join('-'),grade:g,cls:c,num:n,name:m,at:Date.now()};D.roster.push(o)}return o}
+function parseCsv(t){const rows=[];let r=[],f='',q=false;t=t.replace(/^\uFEFF/,'');
+ for(let i=0;i<t.length;i++){const ch=t[i];
+  if(q){if(ch==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=ch}
+  else if(ch==='"')q=true;
+  else if(ch===','||ch==='\t'||ch==='，'){r.push(f);f=''}
+  else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;r.push(f);rows.push(r);r=[];f=''}
+  else f+=ch}
+ if(f||r.length){r.push(f);rows.push(r)}return rows}
+function impText(t){let k=0;
+ parseCsv(t).forEach((p,i)=>{p=p.map(x=>x.trim());if(p.length<4||(i===0&&p[0]==='学年'))return;if(put(p[0],p[1],p[2],p[3]))k++});
+ if(k){save();R();msg(k+'人を登録しました(同じ学年・クラス・番号は上書き)')}
+ else msg('登録できる行がありません。「学年,クラス,番号,名前」の順になっているか確認してください');
+ return k}
+const qv=v=>/[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;
+async function dlCsv(){
+ const L=sorted(),rows=[['学年','クラス','番号','名前']].concat(L.length?L.map(s=>[s.grade||'',s.cls||'',s.num,s.name]):[['1年','A組','1','山田 太郎']]);
+ const text=rows.map(r=>r.map(qv).join(',')).join('\r\n')+'\r\n';
+ try{
+  const d=window.claude&&await claude.use('downloads');if(!d)throw 0;
+  await d.save({filename:'roster.csv',data:'\uFEFF'+text});
+  msg(L.length?'名簿をダウンロードしました':'見本をダウンロードしました');
+ }catch(e){
+  if(e&&e.code==='declined')return;
+  $('#imp').value=text;msg('ダウンロードできませんでした。下の欄にCSVを表示したので、コピーして使えます');
+ }
+}
+$('#csv').addEventListener('change',e=>{
+ const f=e.target.files[0];if(!f)return;
+ const r=new FileReader();
+ r.onload=()=>{let t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(r.result)}catch(x){t=new TextDecoder('shift_jis').decode(r.result)}impText(t)};
+ r.readAsArrayBuffer(f);e.target.value='';
+});
+
+/* ---- backup ---- */
+const fd=ms=>{const d=new Date(ms),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds())};
+const shortT=ms=>fd(ms).slice(5).replace('-','/');
+function bkText(){
+ const rows=[['課題','対象','学年','クラス','番号','名前','状況','提出日時']];
+ D.tasks.forEach(t=>{const L=sorted().filter(s=>inTg(t,s));
+  if(!L.length)rows.push([t.title,tgL(t),'','','','','','']);
+  L.forEach(s=>{const x=D.subs.find(z=>z.s===s.id&&z.t===t.id);rows.push([t.title,tgL(t),s.grade||'',s.cls||'',s.num,s.name,x?'提出済み':'未提出',x?fd(x.at):''])})});
+ return rows.map(r=>r.map(qv).join(',')).join('\r\n')+'\r\n'}
+async function dlBk(){
+ const text=bkText();
+ try{
+  const d=window.claude&&await claude.use('downloads');if(!d)throw 0;
+  await d.save({filename:'submissions-'+fd(Date.now()).slice(0,10)+'.csv',data:'\uFEFF'+text});
+  D.bk=Date.now();save();bkMsg();$('#bkt').classList.add('hide');$('#bkb').classList.add('hide');
+ }catch(e){
+  if(e&&e.code==='declined')return;
+  $('#bkt').value=text;$('#bkt').classList.remove('hide');$('#bkb').classList.remove('hide');
+  $('#bkm').textContent='ダウンロードできませんでした。下の欄のCSVをコピーして、メモなどに保存してください';
+ }
+}
+function restoreText(t){
+ let nt=0,ns=0,rows=0;
+ parseCsv(t).forEach((p,i)=>{p=p.map(x=>x.trim());
+  if(p.length<7||!p[0]||(i===0&&p[0]==='課題'))return;rows++;
+  const tg=tgP(p[1]);
+  let k=D.tasks.find(x=>x.title===p[0]&&tgKey(x)===tgKey(tg));
+  if(!k){k={id:uid(),title:p[0],g:tg.g,c:tg.c};D.tasks.push(k);nt++}
+  if(!p[4]||!p[5])return;
+  const s=put(p[2],p[3],p[4],p[5]);
+  if(p[6]==='提出済み'&&!has(s.id,k.id)){const at=p[7]?new Date(p[7].replace(' ','T')).getTime():Date.now();D.subs.push({s:s.id,t:k.id,at:isNaN(at)?Date.now():at});ns++}
+ });
+ if(!rows){$('#bkm').textContent='復元できる行がありません。このページで書き出したCSVを選んでください';return}
+ if(!D.cur&&D.tasks.length)D.cur=D.tasks[D.tasks.length-1].id;
+ save();R();$('#bkm').textContent='復元しました:課題を'+nt+'件追加、提出記録を'+ns+'件追加';
+}
+$('#bkf').addEventListener('change',e=>{
+ const f=e.target.files[0];if(!f)return;
+ const r=new FileReader();
+ r.onload=()=>{let t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(r.result)}catch(x){t=new TextDecoder('shift_jis').decode(r.result)}restoreText(t)};
+ r.readAsArrayBuffer(f);e.target.value='';
+});
+
+/* ---- actions ---- */
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-a]');if(!b)return;
+ const a=b.dataset.a,id=b.dataset.id;
+ if(a==='tab'){
+  tab=id;if(id!=='scan')camOff();
+  ['scan','roster','qr','task'].forEach(k=>$('#p-'+k).classList.toggle('hide',k!==id));
+  document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x.dataset.id===id));
+  if(id==='qr')renderQR();window.scrollTo(0,0);if(id==='scan')focusRd();
+ }else if(a==='cam'){stream?camOff():camOn()}
+ else if(a==='man'){manual()}
+ else if(a==='tg'){
+  if(!D.cur)return;
+  if(has(id,D.cur))D.subs=D.subs.filter(x=>!(x.s===id&&x.t===D.cur));else D.subs.push({s:id,t:D.cur,at:Date.now()});
+  save();renderStat();
+ }else if(a==='addS'){
+  if(!put($('#ng').value,$('#nc').value,$('#ni').value,$('#nn').value)){msg('番号と名前は必須です');return}
+  $('#ni').value=$('#nn').value='';msg('');save();R();$('#ni').focus();
+ }else if(a==='imp'){
+  if(impText($('#imp').value))$('#imp').value='';
+ }else if(a==='dl'){
+  dlCsv();
+ }else if(a==='bkd'){
+  dlBk();
+ }else if(a==='bkr'){
+  restoreText($('#bkt').value);
+ }else if(a==='delS')arm('s'+id,()=>{D.roster=D.roster.filter(s=>s.id!==id);D.subs=D.subs.filter(x=>x.s!==id);save();R()});
+ else if(a==='delAll')arm('all',()=>{D.roster=[];D.subs=[];save();R()});
+ else if(a==='addT'){
+  const t=$('#tt').value.trim();if(!t)return;
+  const [g,c]=$('#tg').value.split('|');
+  const o={id:uid(),title:t,g:g||'',c:c||''};D.tasks.push(o);D.cur=o.id;$('#tt').value='';save();R();
+ }else if(a==='delT')arm('t'+id,()=>{D.tasks=D.tasks.filter(t=>t.id!==id);D.subs=D.subs.filter(x=>x.t!==id);if(D.cur===id)D.cur=D.tasks.length?D.tasks[D.tasks.length-1].id:null;save();R()});
+});
+$('#ts').addEventListener('change',e=>{D.cur=e.target.value||null;save();renderStat();syncTg()});
+$('#rf').addEventListener('change',renderRoster);
+$('#rs').addEventListener('input',renderRoster);
+$('#qc').addEventListener('change',renderQR);
+$('#qs').addEventListener('change',renderQR);
+if(!D.cur&&D.tasks.length)D.cur=D.tasks[D.tasks.length-1].id;
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+R();
+focusRd();rdState();
+</script>
+</body>
+</html>
