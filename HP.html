@@ -34,7 +34,8 @@
     </script>
     <script>
         const APP_CONFIG = {
-            password: "qwer",
+            salt: "gijyutsu",
+            passwordHash: "32d38450d500f2ce55db0c03064e19017e41dced2d3bd67d5378dffc9abd7734",
             colors: {
                 success: 'bg-[#2ecc71]', // 緑色 (成功時)
                 error: 'bg-[#e74c3c]'   // 赤色 (エラー時)
@@ -1560,10 +1561,28 @@
             }
         });
 
-        function authenticate() {
-            const password = passwordInput.value.trim();
+        async function sha256Hex(text) {
+            if (!window.crypto || !crypto.subtle) {
+                throw new Error('このブラウザ/環境ではハッシュ化できません（https または localhost で開いてください）');
+            }
+            const data = new TextEncoder().encode(APP_CONFIG.salt + text);
+            const buffer = await crypto.subtle.digest('SHA-256', data);
+            return Array.from(new Uint8Array(buffer))
+                .map(b => b.toString(16).padStart(2, '0'))
+                .join('');
+        }
 
-            if (password === APP_CONFIG.password) {
+        async function authenticate() {
+            const password = passwordInput.value.trim();
+            let inputHash = '';
+            try {
+                inputHash = await sha256Hex(password);
+            } catch (e) {
+                alert_message(e.message, "error");
+                return;
+            }
+
+            if (inputHash === APP_CONFIG.passwordHash) {
                 teacherLinks.classList.remove('hidden');
                 passwordModal.classList.add('hidden');
                 alert_message("教員モードが有効になりました。", "success");
@@ -1575,7 +1594,50 @@
                 alert_message("パスワードが正しくありません。", "error");
             }
         }
+        const hashModal = document.getElementById('hash-modal');
+        const hashSourceInput = document.getElementById('hash-source-input');
+        const hashResult = document.getElementById('hash-result');
 
+        function checkHashMode() {
+            if (location.hash === '#hash') {
+                hashModal.classList.remove('hidden');
+                hashSourceInput.value = '';
+                hashResult.value = '';
+                hashSourceInput.focus();
+            } else {
+                hashModal.classList.add('hidden');
+            }
+        }
+
+        async function generateHash() {
+            const text = hashSourceInput.value.trim();
+            if (!text) { alert_message("パスワードを入力してください。", "error"); return; }
+            try { hashResult.value = await sha256Hex(text); }
+            catch (e) { alert_message(e.message, "error"); }
+        }
+
+        document.getElementById('hash-generate-button').addEventListener('click', generateHash);
+        hashSourceInput.addEventListener('keydown', e => {
+            if (e.key === 'Enter') { e.preventDefault(); generateHash(); }
+        });
+        document.getElementById('hash-copy-button').addEventListener('click', async () => {
+            if (!hashResult.value) return;
+            try {
+                await navigator.clipboard.writeText(hashResult.value);
+                alert_message("ハッシュをコピーしました。", "success");
+            } catch (e) {
+                hashResult.select();
+                alert_message("コピーできませんでした。手動でコピーしてください。", "error");
+            }
+        });
+        document.getElementById('hash-close-button').addEventListener('click', () => {
+            hashModal.classList.add('hidden');
+            history.replaceState(null, '', location.pathname + location.search);
+        });
+
+        window.addEventListener('hashchange', checkHashMode);
+        checkHashMode();
+        
         window.addEventListener('scroll', function() {
             const firstToc = document.getElementById('first-toc');
             const secondToc = document.getElementById('second-toc');
