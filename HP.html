@@ -35,7 +35,7 @@
     <script>
         const APP_CONFIG = {
             salt: "gijyutsu",
-            passwordHash: "32d38450d500f2ce55db0c03064e19017e41dced2d3bd67d5378dffc9abd7734",
+            passwordHash: "8a6de8c4d40027479bd40320e86e00dd4407e5a5b63516289bdcad96a6917b10",
             colors: {
                 success: 'bg-[#2ecc71]', // 緑色 (成功時)
                 error: 'bg-[#e74c3c]'   // 赤色 (エラー時)
@@ -1504,10 +1504,9 @@
 
     <div id="hash-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
         <div class="bg-white p-6 rounded-lg shadow-2xl w-11/12 max-w-lg">
-            <h3 class="text-xl font-bold mb-2 text-dark-heading">パスワードハッシュ生成ツール</h3>
+            <h3 class="text-xl font-bold mb-2 text-dark-heading">パスワード生成ツール</h3>
             <p class="mb-4 text-gray-600 text-sm">
                 設定したいパスワードを入力して「生成」を押すと、SHA-256ハッシュが表示されます。
-                これをソース内の <code class="bg-gray-100 px-1">APP_CONFIG.passwordHash</code> に貼り付けてください。
             </p>
             <input type="text" id="hash-source-input" placeholder="新しいパスワードを入力"
                    class="w-full p-3 border border-gray-300 rounded-lg mb-3">
