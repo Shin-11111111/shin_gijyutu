@@ -161,6 +161,12 @@
                     </a>
                 </li>
                 <li class="bg-white p-4 rounded-lg shadow-sm hover:shadow-md transition duration-200 transform hover:-translate-y-0.5">
+                    <a href="https://shin-11111111.github.io/shin_gijyutu/HP.html" target="_blank" class="text-blue-500 font-bold block">
+                        提出物バーコード管理
+                        <span class="text-sm text-gray-500 block mt-1">管理表</span>
+                    </a>
+                </li>
+                <li class="bg-white p-4 rounded-lg shadow-sm hover:shadow-md transition duration-200 transform hover:-translate-y-0.5">
                     <a href="https://school.sukurire.jp/" target="_blank" class="text-primary font-bold block">
                         スクリレ
                         <span class="text-sm text-gray-500 block mt-1">メール配信</span>
@@ -1495,6 +1501,34 @@
             <p class="text-gray-500 text-center"><small>&copy; 2025 久保田 / 授業用サイト・資料集</small></p>
         </footer>
     </main>
+
+    <div id="hash-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white p-6 rounded-lg shadow-2xl w-11/12 max-w-lg">
+            <h3 class="text-xl font-bold mb-2 text-dark-heading">パスワードハッシュ生成ツール</h3>
+            <p class="mb-4 text-gray-600 text-sm">
+                設定したいパスワードを入力して「生成」を押すと、SHA-256ハッシュが表示されます。
+                これをソース内の <code class="bg-gray-100 px-1">APP_CONFIG.passwordHash</code> に貼り付けてください。
+            </p>
+            <input type="text" id="hash-source-input" placeholder="新しいパスワードを入力"
+                   class="w-full p-3 border border-gray-300 rounded-lg mb-3">
+            <button id="hash-generate-button"
+                    class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-blue-600 transition mb-3">
+                生成
+            </button>
+            <textarea id="hash-result" readonly rows="3" placeholder="ここにハッシュが表示されます"
+                      class="w-full p-3 border border-gray-300 rounded-lg mb-3 font-mono text-xs bg-gray-50"></textarea>
+            <div class="flex justify-end space-x-3">
+                <button id="hash-copy-button"
+                        class="px-4 py-2 bg-secondary text-white rounded-lg hover:bg-blue-700 transition">
+                    コピー
+                </button>
+                <button id="hash-close-button"
+                        class="px-4 py-2 bg-gray-300 text-gray-800 rounded-lg hover:bg-gray-400 transition">
+                    閉じる
+                </button>
+            </div>
+        </div>
+    </div>
 
     <div id="password-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-40 hidden">
         <div class="bg-white p-6 rounded-lg shadow-2xl w-11/12 max-w-md">
