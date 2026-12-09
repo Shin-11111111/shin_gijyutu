@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>提出物QR管理</title>
+<title>提出物バーコード管理</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js"></script>
 <style>
@@ -62,7 +62,6 @@ textarea{min-height:90px}
  #sheet{position:absolute;left:0;top:0;width:100%;margin:0;grid-template-columns:repeat(4,1fr)}
  body{background:#fff}
 }
-/* ---- refined ui ---- */
 :root{--onac:#fff}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--onac:#0b2a21}}
 :root[data-theme="dark"]{--onac:#0b2a21}
@@ -73,18 +72,15 @@ h1:before{content:"";display:inline-block;width:6px;height:1em;background:var(--
 h2{font-size:17px;font-weight:800}
 .mu{font-size:14px}
 
-/* bottom tab bar */
 nav{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:20;justify-content:center;gap:6px;border:0;border-top:1px solid var(--bd);border-radius:0;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));box-shadow:0 -4px 16px rgba(0,0,0,.08)}
 nav button{max-width:170px;min-height:48px;font-size:15px;border-radius:10px}
 nav button.on{background:var(--ac);color:var(--onac)}
 
-/* cards and fields */
 .card{border-radius:14px;padding:16px;margin-top:14px;box-shadow:0 1px 2px rgba(20,30,40,.06)}
 input,select,textarea{font-size:16px;min-height:46px;border:1.5px solid var(--bd);border-radius:10px;background:var(--sf)}
 input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid color-mix(in srgb,var(--ac) 35%,transparent);border-color:var(--ac)}
 input[type=checkbox]{width:20px!important;min-height:20px;height:20px;accent-color:var(--ac);vertical-align:-4px;margin-right:4px}
 
-/* buttons */
 .btn{min-height:46px;padding:10px 16px;border-radius:10px;font-size:15px;color:var(--onac);display:inline-flex;align-items:center;justify-content:center;text-align:center;transition:transform .08s}
 .btn:active{transform:scale(.97)}
 .btn:focus-visible,nav button:focus-visible{outline:3px solid color-mix(in srgb,var(--ac) 40%,transparent);outline-offset:2px}
@@ -94,14 +90,12 @@ input[type=checkbox]{width:20px!important;min-height:20px;height:20px;accent-col
 .row .btn{min-height:38px;padding:6px 12px;font-size:14px}
 #cam,#p-scan label.btn{flex:1 1 140px}
 
-/* scanner */
 #sbox{top:calc(env(safe-area-inset-top,0px) + 4px);margin:0 -14px;padding:10px 14px 10px;border-bottom:1px solid var(--bd);box-shadow:0 6px 12px -8px rgba(0,0,0,.25)}
 #vw{height:170px}
 #res{font-size:17px;line-height:1.4;padding:12px 14px;border-left:6px solid var(--bd);border-radius:10px}
 #res.ok{border-left-color:var(--ac)}
 #res.ng{border-left-color:var(--ng)}
 
-/* status list */
 #stat>b{font-size:18px}
 .prog{height:12px;border-radius:99px}
 .prog i{border-radius:99px;transition:width .4s}
@@ -122,45 +116,63 @@ input[type=checkbox]{width:20px!important;min-height:20px;height:20px;accent-col
 .rst:before{content:"○ "}
 .rst.on{background:var(--ac2);border-color:var(--ac);color:var(--ac)}
 .rst.on:before{content:"● "}
+
+#scanwrap #lcol,#scanwrap #rcol{display:contents}
+@media(min-width:900px){
+ #app.wide{max-width:1180px}
+ #scanwrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:20px;align-items:start}
+ #scanwrap #lcol,#scanwrap #rcol{display:block;min-width:0}
+ #scanwrap #lcol{position:sticky;top:calc(env(safe-area-inset-top,0px) + 8px);max-height:calc(100vh - 96px);overflow-y:auto;padding:0 2px 6px}
+ #scanwrap #sbox{position:static;margin:14px 0 0;padding:0;border:0;box-shadow:none;background:none}
+ #scanwrap #vw{height:auto;aspect-ratio:4/3;max-height:360px}
+}
 </style>
 </head>
 <body>
-<div id="app">
-<h1>提出物QR管理</h1>
+<div id="app" class="wide">
+<h1>提出物バーコード管理</h1>
+<div id="warn" class="hide" role="alert" style="background:var(--ng2);color:var(--ng);border:1.5px solid var(--ng);border-radius:10px;padding:10px 12px;font-weight:700;margin:8px 0">保存できていません。このまま閉じると記録が消えます。「課題」タブの「提出状況をCSVでダウンロード」で保存してください。</div>
 <nav id="nav">
- <button data-a="tab" data-id="scan" class="on">読み取り</button>
+ <button data-a="tab" data-id="scan" class="on">管理</button>
  <button data-a="tab" data-id="roster">名簿</button>
- <button data-a="tab" data-id="qr">QR印刷</button>
+ <button data-a="tab" data-id="qr">バーコード印刷</button>
  <button data-a="tab" data-id="task">課題</button>
 </nav>
 
 <section id="p-scan">
+ <div id="scanwrap">
+ <div id="lcol">
  <div class="card">
   <select id="ts"></select>
   <div class="bar"><button class="btn" id="cam" data-a="cam">カメラで読み取る</button></div>
   <input id="rd" inputmode="none" aria-label="バーコードリーダー用" autocomplete="off" autocapitalize="off" spellcheck="false">
   <div id="rst" class="rst"></div>
-  <p class="mu" style="margin:4px 0 0">リーダーで読み取ると自動で記録します。日本語入力がオンのままでも、英数字のデータは読み取れます。</p>
+  <p class="mu" style="margin:4px 0 0">リーダーで読み取ると自動で記録します。</p>
   <canvas id="cv" class="hide"></canvas>
   <div class="mrow">
    <div class="g"><input id="mg" placeholder="学年 例:1" inputmode="numeric" autocomplete="off"><input id="mc" placeholder="クラス 例:A" autocomplete="off"><input id="mn" placeholder="番号 例:12" inputmode="numeric" autocomplete="off"><input id="mm" placeholder="名前" autocomplete="off"></div>
    <button class="btn" data-a="man">記録</button>
   </div>
-  <p class="mu" style="margin:6px 0 0">手入力は、入力した枠すべてに当てはまる生徒を記録します。重複するときは、クラスと名前、番号と名前などを組み合わせてください。課題に対象があるときは、その中から探して、学年とクラスを自動で入れます。学年・クラス・番号は「年」「組」「番」を付けず、半角で入力します(例:1、A、12)。</p>
+  <p class="mu" style="margin:6px 0 0">重複するときは、クラスと名前、番号と名前などを組み合わせてください。学年・クラス・番号は「年」「組」「番」を付けず、半角で入力します。</p>
  </div>
  <div id="sbox">
   <div id="vw" class="hide"><video id="v" playsinline muted></video></div>
-  <div id="res">課題を選んでQRコードを読み取ってください</div>
+  <div id="res">課題を選んでバーコードを読み取ってください</div>
  </div>
+ </div>
+ <div id="rcol">
  <div class="card" id="stat"></div>
+ </div>
+ </div>
 </section>
 
 <section id="p-roster" class="hide">
  <div class="card">
   <h2 style="margin-top:0">生徒を追加</h2>
   <div class="g g4"><input id="ng" placeholder="学年" inputmode="numeric" autocomplete="off"><input id="nc" placeholder="クラス" autocomplete="off"><input id="ni" placeholder="番号" inputmode="numeric" autocomplete="off"><input id="nn" placeholder="名前" autocomplete="off"></div>
-  <p class="mu" style="margin:6px 0 0">学年・クラス・番号は「年」「組」「番」を付けず、半角で入力します(例:1、A、12)。</p>
+  <p class="mu" style="margin:6px 0 0">学年・クラス・番号は「年」「組」「番」を付けず、半角で入力してください。</p>
   <div class="bar"><button class="btn" data-a="addS">追加・更新</button></div>
+  <p class="mu" id="amsg" role="status" style="margin:8px 0 0"></p>
  </div>
  <div class="card">
   <h2 style="margin-top:0">まとめて登録</h2>
@@ -209,11 +221,12 @@ input[type=checkbox]{width:20px!important;min-height:20px;height:20px;accent-col
 </div>
 
 <script>
-qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8'];
+const hasQR=typeof qrcode!=='undefined',hasJsQR=typeof jsQR!=='undefined';
+if(hasQR)qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8'];
 const K='qr-submissions-v1';
 let D={roster:[],tasks:[],subs:[],cur:null};
 try{const s=localStorage.getItem(K);if(s)D=Object.assign(D,JSON.parse(s))}catch(e){}
-const save=()=>{try{localStorage.setItem(K,JSON.stringify(D))}catch(e){res('このブラウザでは保存できませんでした','ng')}};
+const save=()=>{const w=$('#warn');try{localStorage.setItem(K,JSON.stringify(D));if(w)w.classList.add('hide')}catch(e){if(w)w.classList.remove('hide');res('このブラウザでは保存できませんでした','ng')}};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -271,28 +284,66 @@ function flash(id){
  hl=id;setTimeout(()=>{hl=null},1900);renderStat();focusRd();
  const r=document.querySelector('.row.hl');if(r&&stream)r.scrollIntoView({block:'center',behavior:'smooth'});
 }
-let stream=null,last='',lastT=0;
+let stream=null,last='',lastT=0,camReq=0,camPend=false,raf=0;
+function camMsg(e){
+ const n=e&&e.name;
+ if(!window.isSecureContext||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return'このページではカメラを使えません。上の手入力欄を使用してください';
+ if(n==='NotAllowedError'||n==='SecurityError')return'カメラの許可がありません。ブラウザの設定でカメラを許可してください';
+ if(n==='NotFoundError'||n==='OverconstrainedError')return'カメラが見つかりません。上の手入力欄を使用してください';
+ if(n==='NotReadableError'||n==='AbortError')return'カメラがほかのアプリで使われている可能性があります';
+ return'カメラを使えません('+(n||'不明なエラー')+')。上の手入力欄を使用してください';
+}
+async function getCam(){
+ try{return await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false})}
+ catch(e){
+  if(e&&(e.name==='OverconstrainedError'||e.name==='NotFoundError'))return await navigator.mediaDevices.getUserMedia({video:true,audio:false});
+  throw e;
+ }
+}
 async function camOn(){
- try{
-  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
-  const v=$('#v');v.srcObject=stream;await v.play();
-  $('#vw').classList.remove('hide');$('#cam').textContent='カメラを止める';loop();
- }catch(e){stream=null;res('カメラを使えません。上の手入力欄(学年・クラス・番号・名前)を使ってください','ng')}
+ if(stream||camPend)return;
+ if(!hasJsQR){res('バーコード読み取りの部品を読み込めませんでした。インターネットに接続して、ページを再読み込みしてください','ng');return}
+ const req=++camReq;camPend=true;
+ $('#cam').textContent='カメラを起動中…(もう一度押すと中止)';
+ let s;
+ try{s=await getCam()}
+ catch(e){
+  if(req!==camReq)return;
+  camPend=false;$('#cam').textContent='カメラで読み取る';res(camMsg(e),'ng');return;
+ }
+ if(req!==camReq){s.getTracks().forEach(t=>t.stop());return}
+ camPend=false;stream=s;
+ const v=$('#v');v.srcObject=s;
+ $('#vw').classList.remove('hide');$('#cam').textContent='カメラを止める';
+ try{await v.play()}catch(e){}
+ if(stream!==s)return;
+ cancelAnimationFrame(raf);loop();
 }
 function camOff(){
- if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;
+ camReq++;camPend=false;
+ cancelAnimationFrame(raf);raf=0;
+ const s=stream;stream=null;
+ if(s)s.getTracks().forEach(t=>t.stop());
+ const v=$('#v'),vs=v.srcObject;
+ if(vs&&vs.getTracks)vs.getTracks().forEach(t=>t.stop());
+ try{v.pause()}catch(e){}
+ v.srcObject=null;
  $('#vw').classList.add('hide');$('#cam').textContent='カメラで読み取る';
 }
+window.addEventListener('pagehide',camOff);
 function loop(){
+ raf=0;
  if(!stream)return;
- const v=$('#v'),c=$('#cv');
- if(v.videoWidth){
-  c.width=v.videoWidth;c.height=v.videoHeight;
-  const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(v,0,0);
-  const im=x.getImageData(0,0,c.width,c.height),r=jsQR(im.data,im.width,im.height);
-  if(r&&r.data){const n=Date.now();if(r.data!==last||n-lastT>2500){last=r.data;lastT=n;handle(r.data)}}
- }
- requestAnimationFrame(loop);
+ try{
+  const v=$('#v'),c=$('#cv');
+  if(v.videoWidth){
+   c.width=v.videoWidth;c.height=v.videoHeight;
+   const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(v,0,0);
+   const im=x.getImageData(0,0,c.width,c.height),r=jsQR(im.data,im.width,im.height);
+   if(r&&r.data){const n=Date.now();if(r.data!==last||n-lastT>1500)handle(r.data);last=r.data;lastT=n}
+  }
+ }catch(e){console.error(e)}
+ if(stream)raf=requestAnimationFrame(loop);
 }
 const kz=v=>String(v||'').normalize('NFKC').replace(/\s+/g,'');
 let filledFor;
@@ -319,8 +370,9 @@ function manual(){
 }
 ['#mg','#mc','#mn','#mm'].forEach(k=>$(k).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();manual()}}));
 const clean=v=>v.normalize('NFKC').replace(/[^A-Za-z0-9]/g,'');
-['#mg','#mc','#mn','#ng','#nc','#ni'].forEach(k=>{
- const el=$(k),fx=()=>{const v=clean(el.value);if(v!==el.value)el.value=v};
+const cleanC=v=>v.normalize('NFKC').replace(/[\s\-|,"'<>&]/g,'').replace(/組$/,'');
+[['#mg',clean],['#mc',cleanC],['#mn',clean],['#ng',clean],['#nc',cleanC],['#ni',clean]].forEach(([k,cl])=>{
+ const el=$(k),fx=()=>{const v=cl(el.value);if(v!==el.value)el.value=v};
  el.addEventListener('input',e=>{if(!e.isComposing)fx()});
  el.addEventListener('compositionend',fx);
 });
@@ -349,7 +401,6 @@ $('#rd').addEventListener('focus',rdState);
 $('#rd').addEventListener('blur',()=>setTimeout(rdState,0));
 document.addEventListener('click',e=>{if(tab==='scan'&&!e.target.closest('input,select,textarea,button,label'))focusRd()});
 
-/* ---- render ---- */
 function renderStat(){
  const el=$('#stat'),t=D.tasks.find(x=>x.id===D.cur);
  if(!t){el.innerHTML='<div class="empty">「課題」タブで課題を追加すると、提出状況がここに出ます</div>';return}
@@ -358,11 +409,11 @@ function renderStat(){
  if(!L.length){el.innerHTML='<b>'+esc(t.title)+'</b><div class="empty">この課題の対象('+esc(tgL(t))+')に当てはまる生徒がいません</div>';return}
  const n=L.filter(s=>has(s.id,t.id)).length,p=Math.round(n/L.length*100);
  const rows=L.filter(s=>!onlyNg||!has(s.id,t.id)).map(s=>{const o=D.subs.find(x=>x.s===s.id&&x.t===t.id);
-  return `<div class="row${s.id===hl?' hl':''}" data-a="tg" data-id="${esc(s.id)}" style="cursor:pointer"><div class="n">${esc(s.name)}<small>${esc(lbl(s))}${o?'、'+shortT(o.at)+'に提出':''}</small></div><span class="tag ${o?'ok':''}">${o?'提出済み':'未提出'}</span></div>`}).join('');
+  return `<div class="row${s.id===hl?' hl':''}" data-a="tg" data-id="${esc(s.id)}" style="cursor:pointer"><div class="n">${esc(s.name)}<small>${esc(lbl(s))}${o?'、'+shortT(o.at)+'に提出':''}</small></div><span class="tag ${o?'ok':''}">${o?(armed==='u'+s.id?'取り消す?':'提出済み'):'未提出'}</span></div>`}).join('');
  el.innerHTML=`<b>${esc(t.title)}</b><div class="mu">対象:${esc(tgL(t))}、提出 ${n} / ${L.length}人(${p}%)</div><div class="prog"><i style="width:${p}%"></i></div>
  <label class="mu"><input type="checkbox" id="on" ${onlyNg?'checked':''} style="width:auto"> 未提出のみ表示</label>
  ${rows||'<div class="empty">全員提出済みです</div>'}<div class="mu" style="margin-top:6px">行をタップすると手動で切り替えられます</div>`;
- $('#on').onchange=e=>{onlyNg=e.target.checked;renderStat()};
+ $('#on').onchange=e=>{onlyNg=e.target.checked;renderStat();focusRd()};
 }
 function renderTaskSel(){
  const s=$('#ts');
@@ -380,19 +431,23 @@ function renderTasks(){
   return `<div class="row"><div class="n">${esc(t.title)}<small>対象:${esc(tgL(t))}、提出 ${n}件</small></div><button class="btn d" data-a="delT" data-id="${t.id}">${armed==='t'+t.id?'削除する':'削除'}</button></div>`}).join('')||'<div class="empty">課題がありません。上から追加してください</div>';
 }
 function renderQR(){
+ if(!hasQR){$('#qn').textContent='バーコードを作る部品を読み込めませんでした。インターネットに接続して、ページを再読み込みしてください';$('#sheet').innerHTML='';return}
  const cs=[...new Set(sorted().map(gc).filter(Boolean))];
  const sel=$('#qc'),cur=sel.value;
  sel.innerHTML='<option value="">全員</option>'+cs.map(c=>`<option ${c===cur?'selected':''}>${esc(c)}</option>`).join('');
  const L=sorted().filter(s=>!sel.value||gc(s)===sel.value);
  $('#sheet').style.setProperty('--w',$('#qs').value+'px');
- $('#qn').textContent=L.length?`${L.length}枚のラベル(QRコードには番号が入っています)`:'名簿に生徒を登録すると、ここにQRコードが並びます';
+ $('#qn').textContent=L.length?`${L.length}枚のラベル(バーコードには番号が入っています)`:'名簿に生徒を登録すると、ここにバーコードが並びます';
  $('#sheet').innerHTML=L.map(s=>{const q=qrcode(0,'M');q.addData(s.id);q.make();
-  return `<div class="lb">${q.createSvgTag(3,0)}<b>${esc(s.name)}</b><span>${esc(lbl(s))}</span></div>`}).join('');
+  return `<div class="lb">${q.createSvgTag(3)}<b>${esc(s.name)}</b><span>${esc(lbl(s))}</span></div>`}).join('');
 }
 function R(){renderRf();renderTaskSel();renderStat();renderRoster();renderTasks();renderQR();renderTg();bkMsg();syncTg()}
-function arm(k,fn){if(armed===k){armed=null;fn()}else{armed=k;setTimeout(()=>{if(armed===k){armed=null;R()}},3000)}R()}
+let armT=0;
+function arm(k,fn){const n=Date.now();
+ if(armed===k){if(n-armT<600)return;armed=null;fn()}
+ else{armed=k;armT=n;setTimeout(()=>{if(armed===k){armed=null;R()}},4000)}
+ R()}
 
-/* ---- csv ---- */
 const msg=t=>{$('#imsg').textContent=t};
 function put(g,c,n,m){g=lt(g);c=lt(c);n=lt(n);m=m.trim();if(!n||!m)return false;
  let o=D.roster.find(s=>(s.grade||'')===g&&(s.cls||'')===c&&s.num===n);
@@ -411,12 +466,18 @@ function impText(t){let k=0;
  else msg('登録できる行がありません。「学年,クラス,番号,名前」の順になっているか確認してください');
  return k}
 const qv=v=>/[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;
+async function saveText(name,text){
+ const d=window.claude&&await claude.use('downloads');
+ if(d){await d.save({filename:name,data:'\uFEFF'+text});return}
+ const u=URL.createObjectURL(new Blob(['\uFEFF'+text],{type:'text/csv'})),a=document.createElement('a');
+ a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(u),1000);
+}
 async function dlCsv(){
  const L=sorted(),rows=[['学年','クラス','番号','名前']].concat(L.length?L.map(s=>[s.grade||'',s.cls||'',s.num,s.name]):[['1年','A組','1','山田 太郎']]);
  const text=rows.map(r=>r.map(qv).join(',')).join('\r\n')+'\r\n';
  try{
-  const d=window.claude&&await claude.use('downloads');if(!d)throw 0;
-  await d.save({filename:'roster.csv',data:'\uFEFF'+text});
+  await saveText('roster.csv',text);
   msg(L.length?'名簿をダウンロードしました':'見本をダウンロードしました');
  }catch(e){
   if(e&&e.code==='declined')return;
@@ -430,7 +491,6 @@ $('#csv').addEventListener('change',e=>{
  r.readAsArrayBuffer(f);e.target.value='';
 });
 
-/* ---- backup ---- */
 const fd=ms=>{const d=new Date(ms),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds())};
 const shortT=ms=>fd(ms).slice(5).replace('-','/');
 function bkText(){
@@ -442,8 +502,7 @@ function bkText(){
 async function dlBk(){
  const text=bkText();
  try{
-  const d=window.claude&&await claude.use('downloads');if(!d)throw 0;
-  await d.save({filename:'submissions-'+fd(Date.now()).slice(0,10)+'.csv',data:'\uFEFF'+text});
+  await saveText('submissions-'+fd(Date.now()).slice(0,10)+'.csv',text);
   D.bk=Date.now();save();bkMsg();$('#bkt').classList.add('hide');$('#bkb').classList.add('hide');
  }catch(e){
   if(e&&e.code==='declined')return;
@@ -473,24 +532,28 @@ $('#bkf').addEventListener('change',e=>{
  r.readAsArrayBuffer(f);e.target.value='';
 });
 
-/* ---- actions ---- */
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-a]');if(!b)return;
  const a=b.dataset.a,id=b.dataset.id;
  if(a==='tab'){
-  tab=id;if(id!=='scan')camOff();
+  tab=id;if(id!=='scan')camOff();$('#app').classList.toggle('wide',id==='scan');
   ['scan','roster','qr','task'].forEach(k=>$('#p-'+k).classList.toggle('hide',k!==id));
   document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x.dataset.id===id));
   if(id==='qr')renderQR();window.scrollTo(0,0);if(id==='scan')focusRd();
- }else if(a==='cam'){stream?camOff():camOn()}
+ }else if(a==='cam'){(stream||camPend)?camOff():camOn()}
  else if(a==='man'){manual()}
  else if(a==='tg'){
   if(!D.cur)return;
-  if(has(id,D.cur))D.subs=D.subs.filter(x=>!(x.s===id&&x.t===D.cur));else D.subs.push({s:id,t:D.cur,at:Date.now()});
+  if(has(id,D.cur)){arm('u'+id,()=>{D.subs=D.subs.filter(x=>!(x.s===id&&x.t===D.cur));save();renderStat()});return}
+  D.subs.push({s:id,t:D.cur,at:Date.now()});
   save();renderStat();
  }else if(a==='addS'){
-  if(!put($('#ng').value,$('#nc').value,$('#ni').value,$('#nn').value)){msg('番号と名前は必須です');return}
-  $('#ni').value=$('#nn').value='';msg('');save();R();$('#ni').focus();
+  const am=t=>{$('#amsg').textContent=t};
+  const ex=D.roster.some(s=>s.id===[lt($('#ng').value),lt($('#nc').value),lt($('#ni').value)].join('-'));
+  const o=put($('#ng').value,$('#nc').value,$('#ni').value,$('#nn').value);
+  if(!o){am('番号と名前を入力してください');return}
+  $('#ni').value=$('#nn').value='';save();R();
+  am(o.name+' さんを'+(ex?'更新しました(同じ学年・クラス・番号の名前を上書きしました)':'追加しました'));$('#ni').focus();
  }else if(a==='imp'){
   if(impText($('#imp').value))$('#imp').value='';
  }else if(a==='dl'){
@@ -507,7 +570,7 @@ document.addEventListener('click',e=>{
   const o={id:uid(),title:t,g:g||'',c:c||''};D.tasks.push(o);D.cur=o.id;$('#tt').value='';save();R();
  }else if(a==='delT')arm('t'+id,()=>{D.tasks=D.tasks.filter(t=>t.id!==id);D.subs=D.subs.filter(x=>x.t!==id);if(D.cur===id)D.cur=D.tasks.length?D.tasks[D.tasks.length-1].id:null;save();R()});
 });
-$('#ts').addEventListener('change',e=>{D.cur=e.target.value||null;save();renderStat();syncTg()});
+$('#ts').addEventListener('change',e=>{D.cur=e.target.value||null;save();renderStat();syncTg();e.target.blur();focusRd()});
 $('#rf').addEventListener('change',renderRoster);
 $('#rs').addEventListener('input',renderRoster);
 $('#qc').addEventListener('change',renderQR);
