@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>提出物バーコード管理</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <style>
 :root{--bg:#eef1f4;--sf:#fff;--tx:#18222c;--mu:#66727e;--bd:#d5dbe1;--ac:#1f5a4a;--ac2:#e3f0eb;--ng:#b83a2c;--ng2:#f8e6e3;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12181e;--sf:#1b242c;--tx:#e8edf1;--mu:#92a0ac;--bd:#2f3b46;--ac:#5fc2a2;--ac2:#1d3a31;--ng:#f08a7c;--ng2:#43231f;color-scheme:dark}}
@@ -56,12 +56,6 @@ textarea{min-height:90px}
 .lb svg{width:100%;height:auto;display:block;margin:0 auto}
 .lb b{display:block;font-size:13px;margin-top:4px;line-height:1.3}
 .lb span{font-size:11px;color:#444}
-@media print{
- body *{visibility:hidden}
- #sheet,#sheet *{visibility:visible}
- #sheet{position:absolute;left:0;top:0;width:100%;margin:0;grid-template-columns:repeat(4,1fr)}
- body{background:#fff}
-}
 :root{--onac:#fff}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--onac:#0b2a21}}
 :root[data-theme="dark"]{--onac:#0b2a21}
@@ -125,6 +119,13 @@ input[type=checkbox]{width:20px!important;min-height:20px;height:20px;accent-col
  #scanwrap #lcol{position:sticky;top:calc(env(safe-area-inset-top,0px) + 8px);max-height:calc(100vh - 96px);overflow-y:auto;padding:0 2px 6px}
  #scanwrap #sbox{position:static;margin:14px 0 0;padding:0;border:0;box-shadow:none;background:none}
  #scanwrap #vw{height:auto;aspect-ratio:4/3;max-height:360px}
+}
+@media print{
+ #app>h1,#warn,#nav,#p-scan,#p-roster,#p-task,#p-qr>.card{display:none!important}
+ html{padding:0!important}
+ body{background:#fff!important;min-height:0}
+ #app{max-width:none!important;margin:0;padding:0!important}
+ #sheet{margin:0;grid-template-columns:repeat(4,1fr)}
 }
 </style>
 </head>
@@ -195,7 +196,7 @@ input[type=checkbox]{width:20px!important;min-height:20px;height:20px;accent-col
    <select id="qs"><option value="100">小</option><option value="130" selected>中</option><option value="180">大</option></select>
   </div>
   <p class="mu" id="qn" style="margin:8px 0 0"></p>
-  <p class="mu" style="margin:4px 0 0">印刷するときは、このページの右上メニューにある「Export」から「PDF」を選び、PDFを印刷してください。</p>
+  <div class="bar"><button class="btn" data-a="print">バーコードを印刷する</button></div>
  </div>
  <div id="sheet"></div>
 </section>
@@ -542,6 +543,10 @@ document.addEventListener('click',e=>{
   if(id==='qr')renderQR();window.scrollTo(0,0);if(id==='scan')focusRd();
  }else if(a==='cam'){(stream||camPend)?camOff():camOn()}
  else if(a==='man'){manual()}
+ else if(a==='print'){
+  if(!$('#sheet').children.length){alert('印刷するバーコードがありません。先に名簿を登録してください');return}
+  window.print();
+ }
  else if(a==='tg'){
   if(!D.cur)return;
   if(has(id,D.cur)){arm('u'+id,()=>{D.subs=D.subs.filter(x=>!(x.s===id&&x.t===D.cur));save();renderStat()});return}
