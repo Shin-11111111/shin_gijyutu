@@ -82,7 +82,8 @@ input[type=checkbox]{width:20px!important;min-height:20px;height:20px;accent-col
 .btn.d{color:var(--ng);background:var(--sf);border-width:1.5px}
 .btn.arm{background:var(--ng);color:#fff}
 .row .btn{min-height:38px;padding:6px 12px;font-size:14px}
-#cam,#p-scan label.btn{flex:1 1 140px}
+#cam,#qo,#p-scan label.btn{flex:1 1 140px}
+input:disabled,.btn:disabled{opacity:.45;cursor:not-allowed}
 
 #sbox{top:calc(env(safe-area-inset-top,0px) + 4px);margin:0 -14px;padding:10px 14px 10px;border-bottom:1px solid var(--bd);box-shadow:0 6px 12px -8px rgba(0,0,0,.25)}
 #vw{height:170px}
@@ -118,26 +119,26 @@ input[type=checkbox]{width:20px!important;min-height:20px;height:20px;accent-col
  #scanwrap #lcol,#scanwrap #rcol{display:block;min-width:0}
  #scanwrap #lcol{position:sticky;top:calc(env(safe-area-inset-top,0px) + 8px);max-height:calc(100vh - 96px);overflow-y:auto;padding:0 2px 6px}
  #scanwrap #sbox{position:static;margin:14px 0 0;padding:0;border:0;box-shadow:none;background:none}
- #scanwrap #vw{height:auto;aspect-ratio:4/3;max-height:360px}
+ #scanwrap #vw{height:auto;aspect-ratio:4/3;max-height:min(360px,36vh)}
 }
 @media print{
  #app>h1,#warn,#nav,#p-scan,#p-roster,#p-task,#p-qr>.card{display:none!important}
  html{padding:0!important}
  body{background:#fff!important;min-height:0}
  #app{max-width:none!important;margin:0;padding:0!important}
- #sheet{margin:0;grid-template-columns:repeat(4,1fr)}
+ #sheet{margin:0;grid-template-columns:repeat(var(--pc,4),1fr)}
 }
 </style>
 </head>
 <body>
 <div id="app" class="wide">
 <h1>提出物バーコード管理</h1>
-<div id="warn" class="hide" role="alert" style="background:var(--ng2);color:var(--ng);border:1.5px solid var(--ng);border-radius:10px;padding:10px 12px;font-weight:700;margin:8px 0">保存できていません。このまま閉じると記録が消えます。「課題」タブの「提出状況をCSVでダウンロード」で保存してください。</div>
+<div id="warn" class="hide" role="alert" style="background:var(--ng2);color:var(--ng);border:1.5px solid var(--ng);border-radius:10px;padding:10px 12px;font-weight:700;margin:8px 0">保存できていません。このまま閉じると記録が消えます。「提出物」タブの「提出状況をCSVでダウンロード」で保存してください。</div>
 <nav id="nav">
- <button data-a="tab" data-id="scan" class="on">管理</button>
- <button data-a="tab" data-id="roster">名簿</button>
+ <button data-a="tab" data-id="scan" class="on">提出物管理</button>
+ <button data-a="tab" data-id="roster">名簿登録・削除</button>
  <button data-a="tab" data-id="qr">バーコード印刷</button>
- <button data-a="tab" data-id="task">課題</button>
+ <button data-a="tab" data-id="task">提出物設定</button>
 </nav>
 
 <section id="p-scan">
@@ -145,20 +146,20 @@ input[type=checkbox]{width:20px!important;min-height:20px;height:20px;accent-col
  <div id="lcol">
  <div class="card">
   <select id="ts"></select>
-  <div class="bar"><button class="btn" id="cam" data-a="cam">カメラで読み取る</button></div>
+  <div class="bar"><button class="btn" id="cam" data-a="cam">カメラで読み取る</button><button class="btn s" id="qo" data-a="qo"></button></div>
   <input id="rd" inputmode="none" aria-label="バーコードリーダー用" autocomplete="off" autocapitalize="off" spellcheck="false">
   <div id="rst" class="rst"></div>
-  <p class="mu" style="margin:4px 0 0">リーダーで読み取ると自動で記録します。</p>
+  <p class="mu" id="rdn" style="margin:4px 0 0">リーダーで読み取ると自動で記録します。</p>
   <canvas id="cv" class="hide"></canvas>
   <div class="mrow">
    <div class="g"><input id="mg" placeholder="学年 例:1" inputmode="numeric" autocomplete="off"><input id="mc" placeholder="クラス 例:A" autocomplete="off"><input id="mn" placeholder="番号 例:12" inputmode="numeric" autocomplete="off"><input id="mm" placeholder="名前" autocomplete="off"></div>
-   <button class="btn" data-a="man">記録</button>
+   <button class="btn" id="mb" data-a="man">記録</button>
   </div>
   <p class="mu" style="margin:6px 0 0">重複するときは、クラスと名前、番号と名前などを組み合わせてください。学年・クラス・番号は「年」「組」「番」を付けず、半角で入力します。</p>
  </div>
  <div id="sbox">
   <div id="vw" class="hide"><video id="v" playsinline muted></video></div>
-  <div id="res">課題を選んでバーコードを読み取ってください</div>
+  <div id="res" role="status" aria-live="polite">提出物を選んでバーコードを読み取ってください</div>
  </div>
  </div>
  <div id="rcol">
@@ -203,7 +204,7 @@ input[type=checkbox]{width:20px!important;min-height:20px;height:20px;accent-col
 
 <section id="p-task" class="hide">
  <div class="card">
-  <h2 style="margin-top:0">課題を追加</h2>
+  <h2 style="margin-top:0">提出物を追加</h2>
   <input id="tt" placeholder="例:漢字ドリル p.12" autocomplete="off">
   <div class="bar"><select id="tg" style="flex:1"></select><button class="btn" data-a="addT">追加</button></div>
   <p class="mu" style="margin:6px 0 0">提出する生徒(対象)を選びます。学年やクラスの選択肢は、名簿に登録した内容から作られます。</p>
@@ -225,7 +226,7 @@ input[type=checkbox]{width:20px!important;min-height:20px;height:20px;accent-col
 const hasQR=typeof qrcode!=='undefined',hasJsQR=typeof jsQR!=='undefined';
 if(hasQR)qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8'];
 const K='qr-submissions-v1';
-let D={roster:[],tasks:[],subs:[],cur:null};
+let D={roster:[],tasks:[],subs:[],cur:null,qrOnly:false};
 try{const s=localStorage.getItem(K);if(s)D=Object.assign(D,JSON.parse(s))}catch(e){}
 const save=()=>{const w=$('#warn');try{localStorage.setItem(K,JSON.stringify(D));if(w)w.classList.add('hide')}catch(e){if(w)w.classList.remove('hide');res('このブラウザでは保存できませんでした','ng')}};
 const $=s=>document.querySelector(s);
@@ -263,17 +264,17 @@ let armed=null,tab='scan',onlyNg=false;
 
 function res(t,c){const r=$('#res');r.textContent=t;r.className=c||''}
 
-/* ---- scan ---- */
-function handle(raw){
+function handle(raw,src){
+ if(D.qrOnly&&src!=='qr'){res('二次元バーコード限定モード中です。カメラで二次元バーコードを読み取ってください','ng');return}
  const id=String(raw).trim().replace(/^STU:/i,'');
  if(!id)return;
- if(!D.cur||!D.tasks.some(t=>t.id===D.cur)){res('先に課題を選んでください','ng');return}
+ if(!D.cur||!D.tasks.some(t=>t.id===D.cur)){res('先に提出物を選んでください','ng');return}
  const byNum=D.roster.filter(x=>x.num===id);
  const id2=normId(id);
  const s=D.roster.find(x=>x.id===id||x.id===id2)||(byNum.length===1?byNum[0]:null);
  if(!s){res(byNum.length>1?'同じ番号の生徒が複数います。学年・クラスも入力してください':'名簿にない番号です:'+id,'ng');return}
  const tk=D.tasks.find(x=>x.id===D.cur);
- if(tk&&!inTg(tk,s)){res(s.name+' さん('+lbl(s)+')はこの課題の対象外です(対象:'+tgL(tk)+')','ng');return}
+ if(tk&&!inTg(tk,s)){res(s.name+' さん('+lbl(s)+')はこの提出物の対象外です(対象:'+tgL(tk)+')','ng');return}
  if(has(s.id,D.cur)){const x=D.subs.find(z=>z.s===s.id&&z.t===D.cur);res(s.name+' さんは提出済みです('+shortT(x.at)+')','ng');flash(s.id);return}
  D.subs.push({s:s.id,t:D.cur,at:Date.now()});save();
  try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}
@@ -332,16 +333,19 @@ function camOff(){
  $('#vw').classList.add('hide');$('#cam').textContent='カメラで読み取る';
 }
 window.addEventListener('pagehide',camOff);
+let lastScan=0;
 function loop(){
  raf=0;
  if(!stream)return;
  try{
-  const v=$('#v'),c=$('#cv');
-  if(v.videoWidth){
-   c.width=v.videoWidth;c.height=v.videoHeight;
-   const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(v,0,0);
-   const im=x.getImageData(0,0,c.width,c.height),r=jsQR(im.data,im.width,im.height);
-   if(r&&r.data){const n=Date.now();if(r.data!==last||n-lastT>1500)handle(r.data);last=r.data;lastT=n}
+  const n=Date.now(),v=$('#v'),c=$('#cv');
+  if(v.videoWidth&&n-lastScan>=100){
+   lastScan=n;
+   const k=Math.min(1,640/v.videoWidth),w=Math.round(v.videoWidth*k),h=Math.round(v.videoHeight*k);
+   if(c.width!==w)c.width=w;if(c.height!==h)c.height=h;
+   const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(v,0,0,w,h);
+   const im=x.getImageData(0,0,w,h),r=jsQR(im.data,w,h,{inversionAttempts:'dontInvert'});
+   if(r&&r.data){if(r.data!==last||n-lastT>1500)handle(r.data,'qr');last=r.data;lastT=n}
   }
  }catch(e){console.error(e)}
  if(stream)raf=requestAnimationFrame(loop);
@@ -354,6 +358,7 @@ function syncTg(){
  $('#mg').value=t.g||'';$('#mc').value=t.c||'';
 }
 function manual(){
+ if(D.qrOnly){res('二次元バーコード限定モード中は手入力で記録できません','ng');return}
  const ids=['#mg','#mc','#mn','#mm'],f=ids.map(k=>kz($(k).value));
  const [g,c,n,m]=f,filled=f.filter(Boolean);
  if(!filled.length)return;
@@ -365,7 +370,7 @@ function manual(){
  const tk=D.tasks.find(x=>x.id===D.cur);
  const mt=s=>(!g||kz(s.grade)===g)&&(!c||kz(s.cls)===c)&&(!n||kz(s.num)===n)&&(!m||kz(s.name).includes(m));
  const L=D.roster.filter(s=>mt(s)&&(!tk||inTg(tk,s)));
- if(!L.length){res(tk&&D.roster.some(mt)?'この課題の対象('+tgL(tk)+')の中に当てはまる生徒がいません':'当てはまる生徒がいません','ng');return}
+ if(!L.length){res(tk&&D.roster.some(mt)?'この提出物の対象('+tgL(tk)+')の中に当てはまる生徒がいません':'当てはまる生徒がいません','ng');return}
  if(L.length>1){res('該当が'+L.length+'人います(例:'+L.slice(0,3).map(s=>s.name).join('、')+')。クラスと名前、番号と名前など、ほかの欄も入力してください','ng');return}
  handle(L[0].id);clr(false);
 }
@@ -397,39 +402,40 @@ function rdKey(e){
  rbuf+=ch;e.preventDefault();
 }
 $('#rd').addEventListener('keydown',rdKey);
-function rdState(){const on=document.activeElement===$('#rd'),b=$('#rst');b.classList.toggle('on',on);b.textContent=on?'リーダー待機中(読み取れます)':'リーダー停止中。ここをタップすると待機します'}
+function rdState(){const on=document.activeElement===$('#rd'),b=$('#rst');b.classList.toggle('on',on);if(D.qrOnly){b.classList.remove('on');b.textContent='リーダー無効(二次元バーコード限定モード)';return}
+b.textContent=on?'リーダー待機中(読み取れます)':'リーダー停止中。ここをタップすると待機します'}
 $('#rd').addEventListener('focus',rdState);
 $('#rd').addEventListener('blur',()=>setTimeout(rdState,0));
 document.addEventListener('click',e=>{if(tab==='scan'&&!e.target.closest('input,select,textarea,button,label'))focusRd()});
 
 function renderStat(){
  const el=$('#stat'),t=D.tasks.find(x=>x.id===D.cur);
- if(!t){el.innerHTML='<div class="empty">「課題」タブで課題を追加すると、提出状況がここに出ます</div>';return}
+ if(!t){el.innerHTML='<div class="empty">「提出物」タブで提出物を追加すると、提出状況がここに出ます</div>';return}
  if(!D.roster.length){el.innerHTML='<div class="empty">「名簿」タブで生徒を登録してください</div>';return}
  const L=sorted().filter(s=>inTg(t,s));
- if(!L.length){el.innerHTML='<b>'+esc(t.title)+'</b><div class="empty">この課題の対象('+esc(tgL(t))+')に当てはまる生徒がいません</div>';return}
+ if(!L.length){el.innerHTML='<b>'+esc(t.title)+'</b><div class="empty">この提出物の対象('+esc(tgL(t))+')に当てはまる生徒がいません</div>';return}
  const n=L.filter(s=>has(s.id,t.id)).length,p=Math.round(n/L.length*100);
  const rows=L.filter(s=>!onlyNg||!has(s.id,t.id)).map(s=>{const o=D.subs.find(x=>x.s===s.id&&x.t===t.id);
-  return `<div class="row${s.id===hl?' hl':''}" data-a="tg" data-id="${esc(s.id)}" style="cursor:pointer"><div class="n">${esc(s.name)}<small>${esc(lbl(s))}${o?'、'+shortT(o.at)+'に提出':''}</small></div><span class="tag ${o?'ok':''}">${o?(armed==='u'+s.id?'取り消す?':'提出済み'):'未提出'}</span></div>`}).join('');
+  return `<div class="row${s.id===hl?' hl':''}" data-a="tg" data-id="${esc(s.id)}" style="cursor:pointer"><div class="n">${esc(s.name)}<small>${esc(lbl(s))}${o?'、'+shortT(o.at)+'に提出':''}</small></div><span class="tag ${o?'ok':''}">${o?(armed==='u'+s.id?'提出取り消し':'提出済み'):'未提出'}</span></div>`}).join('');
  el.innerHTML=`<b>${esc(t.title)}</b><div class="mu">対象:${esc(tgL(t))}、提出 ${n} / ${L.length}人(${p}%)</div><div class="prog"><i style="width:${p}%"></i></div>
  <label class="mu"><input type="checkbox" id="on" ${onlyNg?'checked':''} style="width:auto"> 未提出のみ表示</label>
- ${rows||'<div class="empty">全員提出済みです</div>'}<div class="mu" style="margin-top:6px">行をタップすると手動で切り替えられます</div>`;
+ ${rows||'<div class="empty">全員提出済みです</div>'}<div class="mu" style="margin-top:6px">${D.qrOnly?'二次元バーコード限定モード中は手動で切り替えられません':'行をタップすると手動で切り替えられます'}</div>`;
  $('#on').onchange=e=>{onlyNg=e.target.checked;renderStat();focusRd()};
 }
 function renderTaskSel(){
  const s=$('#ts');
- s.innerHTML=D.tasks.length?D.tasks.map(t=>`<option value="${t.id}" ${t.id===D.cur?'selected':''}>${esc(t.title)}(${esc(tgL(t))})</option>`).join(''):'<option value="">課題がありません</option>';
+ s.innerHTML=D.tasks.length?D.tasks.map(t=>`<option value="${t.id}" ${t.id===D.cur?'selected':''}>${esc(t.title)}(${esc(tgL(t))})</option>`).join(''):'<option value="">提出物がありません</option>';
 }
 function renderRoster(){
  const all=sorted(),fv=$('#rf').value,q=kz($('#rs').value);
  const ft=fv?{g:fv.split('|')[0],c:fv.split('|')[1]}:null;
  const L=all.filter(s=>(!ft||inTg(ft,s))&&(!q||kz(s.name+s.num+s.grade+s.cls).includes(q)));
- $('#rl').innerHTML=`<div class="bar" style="margin:0 0 6px"><b style="flex:1">${L.length}人${all.length!==L.length?'表示(登録全'+all.length+'人)':'登録済み'}</b>${all.length?`<button class="btn d" data-a="delAll">${armed==='all'?'本当に全削除?':'名簿をすべて削除'}</button>`:''}</div>`+
+ $('#rl').innerHTML=`<div class="bar" style="margin:0 0 6px"><b style="flex:1">${L.length}人${all.length!==L.length?'表示(登録全'+all.length+'人)':'登録済み'}</b>${all.length?`<button class="btn d" data-a="delAll">${armed==='all'?'本当にすべて削除しますか(提出記録も消えます)':'名簿をすべて削除'}</button>`:''}</div>`+
  (L.map(s=>`<div class="row"><div class="n">${esc(s.name)}<small>${esc(lbl(s))}${s.at?'、登録 '+shortT(s.at):''}</small></div><button class="btn d" data-a="delS" data-id="${esc(s.id)}">${armed==='s'+s.id?'削除する':'削除'}</button></div>`).join('')||'<div class="empty">'+(all.length?'条件に当てはまる生徒がいません':'まだ生徒がいません')+'</div>');
 }
 function renderTasks(){
  $('#tl').innerHTML=D.tasks.map(t=>{const n=D.subs.filter(x=>x.t===t.id).length;
-  return `<div class="row"><div class="n">${esc(t.title)}<small>対象:${esc(tgL(t))}、提出 ${n}件</small></div><button class="btn d" data-a="delT" data-id="${t.id}">${armed==='t'+t.id?'削除する':'削除'}</button></div>`}).join('')||'<div class="empty">課題がありません。上から追加してください</div>';
+  return `<div class="row"><div class="n">${esc(t.title)}<small>対象:${esc(tgL(t))}、提出 ${n}件</small></div><button class="btn d" data-a="delT" data-id="${t.id}">${armed==='t'+t.id?'削除する':'削除'}</button></div>`}).join('')||'<div class="empty">提出物がありません。上から追加してください</div>';
 }
 function renderQR(){
  if(!hasQR){$('#qn').textContent='バーコードを作る部品を読み込めませんでした。インターネットに接続して、ページを再読み込みしてください';$('#sheet').innerHTML='';return}
@@ -438,11 +444,20 @@ function renderQR(){
  sel.innerHTML='<option value="">全員</option>'+cs.map(c=>`<option ${c===cur?'selected':''}>${esc(c)}</option>`).join('');
  const L=sorted().filter(s=>!sel.value||gc(s)===sel.value);
  $('#sheet').style.setProperty('--w',$('#qs').value+'px');
+ $('#sheet').style.setProperty('--pc',{100:5,130:4,180:3}[$('#qs').value]||4);
  $('#qn').textContent=L.length?`${L.length}枚のラベル(バーコードには番号が入っています)`:'名簿に生徒を登録すると、ここにバーコードが並びます';
  $('#sheet').innerHTML=L.map(s=>{const q=qrcode(0,'M');q.addData(s.id);q.make();
   return `<div class="lb">${q.createSvgTag(3)}<b>${esc(s.name)}</b><span>${esc(lbl(s))}</span></div>`}).join('');
 }
-function R(){renderRf();renderTaskSel();renderStat();renderRoster();renderTasks();renderQR();renderTg();bkMsg();syncTg()}
+function renderQo(){
+ const on=!!D.qrOnly,b=$('#qo');
+ b.textContent=armed==='qo'?'本当に解除する?(もう一度押す)':on?'二次元バーコード限定:ON':'二次元バーコード限定:OFF';
+ b.className='btn'+(armed==='qo'?' arm':on?'':' s');
+ ['#mg','#mc','#mn','#mm','#mb','#rd'].forEach(k=>{$(k).disabled=on});
+ $('#rdn').textContent=on?'二次元バーコード限定モード:カメラで読み取った二次元バーコードだけが記録されます。':'リーダーで読み取ると自動で記録します。';
+ rdState();
+}
+function R(){renderRf();renderTaskSel();renderStat();renderRoster();renderTasks();if(tab==='qr')renderQR();renderTg();bkMsg();syncTg();renderQo()}
 let armT=0;
 function arm(k,fn){const n=Date.now();
  if(armed===k){if(n-armT<600)return;armed=null;fn()}
@@ -461,12 +476,12 @@ function parseCsv(t){const rows=[];let r=[],f='',q=false;t=t.replace(/^\uFEFF/,'
   else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;r.push(f);rows.push(r);r=[];f=''}
   else f+=ch}
  if(f||r.length){r.push(f);rows.push(r)}return rows}
-function impText(t){let k=0;
- parseCsv(t).forEach((p,i)=>{p=p.map(x=>x.trim());if(p.length<4||(i===0&&p[0]==='学年'))return;if(put(p[0],p[1],p[2],p[3]))k++});
- if(k){save();R();msg(k+'人を登録しました(同じ学年・クラス・番号は上書き)')}
+function impText(t){let k=0,bad=0;
+ parseCsv(t).forEach((p,i)=>{p=p.map(x=>x.trim());if(!p.some(Boolean)||(i===0&&p[0]==='学年'))return;if(p.length>=4&&put(p[0],p[1],p[2],p[3]))k++;else bad++});
+ if(k){save();R();msg(k+'人を登録しました(同じ学年・クラス・番号は上書き)'+(bad?'。登録できなかった行が'+bad+'行あります。「学年,クラス,番号,名前」の4項目があるか確認してください':''))}
  else msg('登録できる行がありません。「学年,クラス,番号,名前」の順になっているか確認してください');
  return k}
-const qv=v=>/[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;
+const qv=v=>/[",\t，\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;
 async function saveText(name,text){
  const d=window.claude&&await claude.use('downloads');
  if(d){await d.save({filename:name,data:'\uFEFF'+text});return}
@@ -495,7 +510,7 @@ $('#csv').addEventListener('change',e=>{
 const fd=ms=>{const d=new Date(ms),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds())};
 const shortT=ms=>fd(ms).slice(5).replace('-','/');
 function bkText(){
- const rows=[['課題','対象','学年','クラス','番号','名前','状況','提出日時']];
+ const rows=[['提出物','対象','学年','クラス','番号','名前','状況','提出日時']];
  D.tasks.forEach(t=>{const L=sorted().filter(s=>inTg(t,s));
   if(!L.length)rows.push([t.title,tgL(t),'','','','','','']);
   L.forEach(s=>{const x=D.subs.find(z=>z.s===s.id&&z.t===t.id);rows.push([t.title,tgL(t),s.grade||'',s.cls||'',s.num,s.name,x?'提出済み':'未提出',x?fd(x.at):''])})});
@@ -512,19 +527,21 @@ async function dlBk(){
  }
 }
 function restoreText(t){
- let nt=0,ns=0,rows=0;
+ let nt=0,ns=0,rows=0,bad=0;
  parseCsv(t).forEach((p,i)=>{p=p.map(x=>x.trim());
-  if(p.length<7||!p[0]||(i===0&&p[0]==='課題'))return;rows++;
+  if(p.length<7||!p[0]||(i===0&&p[0]==='提出物'))return;rows++;
+  if(p.slice(8).some(Boolean)){bad++;return}
   const tg=tgP(p[1]);
   let k=D.tasks.find(x=>x.title===p[0]&&tgKey(x)===tgKey(tg));
   if(!k){k={id:uid(),title:p[0],g:tg.g,c:tg.c};D.tasks.push(k);nt++}
   if(!p[4]||!p[5])return;
   const s=put(p[2],p[3],p[4],p[5]);
+  if(!s){bad++;return}
   if(p[6]==='提出済み'&&!has(s.id,k.id)){const at=p[7]?new Date(p[7].replace(' ','T')).getTime():Date.now();D.subs.push({s:s.id,t:k.id,at:isNaN(at)?Date.now():at});ns++}
  });
  if(!rows){$('#bkm').textContent='復元できる行がありません。このページで書き出したCSVを選んでください';return}
  if(!D.cur&&D.tasks.length)D.cur=D.tasks[D.tasks.length-1].id;
- save();R();$('#bkm').textContent='復元しました:課題を'+nt+'件追加、提出記録を'+ns+'件追加';
+ save();R();$('#bkm').textContent='復元しました:提出物を'+nt+'件追加、提出記録を'+ns+'件追加'+(bad?'(読み込めなかった行が'+bad+'行あります)':'');
 }
 $('#bkf').addEventListener('change',e=>{
  const f=e.target.files[0];if(!f)return;
@@ -543,12 +560,17 @@ document.addEventListener('click',e=>{
   if(id==='qr')renderQR();window.scrollTo(0,0);if(id==='scan')focusRd();
  }else if(a==='cam'){(stream||camPend)?camOff():camOn()}
  else if(a==='man'){manual()}
+ else if(a==='qo'){
+  if(!D.qrOnly){D.qrOnly=true;save();R();res('二次元バーコード限定モードをONにしました','ok');if(!stream&&!camPend)camOn()}
+  else arm('qo',()=>{D.qrOnly=false;save();R();res('二次元バーコード限定モードをOFFにしました','');focusRd()});
+ }
  else if(a==='print'){
   if(!$('#sheet').children.length){alert('印刷するバーコードがありません。先に名簿を登録してください');return}
   window.print();
  }
  else if(a==='tg'){
   if(!D.cur)return;
+  if(D.qrOnly){res('二次元バーコード限定モード中は、行のタップで提出を切り替えられません','ng');return}
   if(has(id,D.cur)){arm('u'+id,()=>{D.subs=D.subs.filter(x=>!(x.s===id&&x.t===D.cur));save();renderStat()});return}
   D.subs.push({s:id,t:D.cur,at:Date.now()});
   save();renderStat();
@@ -581,6 +603,7 @@ $('#rs').addEventListener('input',renderRoster);
 $('#qc').addEventListener('change',renderQR);
 $('#qs').addEventListener('change',renderQR);
 if(!D.cur&&D.tasks.length)D.cur=D.tasks[D.tasks.length-1].id;
+window.addEventListener('storage',e=>{if(e.key===K)res('別のタブや画面でデータが更新されました。上書きを防ぐため、このページを再読み込みしてください','ng')});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 R();
 focusRd();rdState();
