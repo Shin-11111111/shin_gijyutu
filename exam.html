@@ -31,7 +31,6 @@ button{padding:12px 18px;border:0;border-radius:8px;background:var(--ac);color:#
 .grid .full-row{grid-column:1/4}
 select{width:100%;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--fg);font-size:1rem}
 .card h2{font-size:1rem;margin:0 0 4px}
-
 .notes{background:var(--card);border:1px solid var(--bd);border-left:5px solid #d97706;border-radius:12px;
   padding:clamp(8px,1.8vh,14px) 14px;font-size:clamp(.78rem,2.2vmin,.95rem);line-height:1.6;max-height:30vh;overflow-y:auto;text-align:left}
 .notes h2{margin:0 0 4px;font-size:1em}
@@ -42,7 +41,6 @@ select{width:100%;padding:10px;border:1px solid var(--bd);border-radius:8px;back
 #notePanel{position:absolute;top:40px;left:0;right:0;display:none;z-index:6;background:var(--card);color:var(--fg);
   padding:14px 18px;border-bottom:4px solid #d97706;max-height:60%;overflow-y:auto;box-shadow:0 8px 24px rgba(0,0,0,.35);line-height:1.7}
 #notePanel h2{margin:0 0 6px;font-size:1.05rem}
-
 #grace{position:absolute;left:0;right:0;top:40px;display:none;pointer-events:none;text-align:center;
   background:rgba(185,28,28,.94);color:#fff;padding:clamp(8px,2vh,18px) 12px;z-index:3;animation:blink 1s steps(2,start) infinite}
 #grace .t{font-size:clamp(1.3rem,5.5vmin,2.8rem);font-weight:800;line-height:1.3}
@@ -52,10 +50,8 @@ select{width:100%;padding:10px;border:1px solid var(--bd);border-radius:8px;back
 @keyframes blink{50%{background:rgba(127,29,29,.94)}}
 @keyframes blinkb{50%{border-color:#7f1d1d}}
 @media (prefers-reduced-motion:reduce){#grace,#exam.over::after{animation:none}}
-
 html,body{overflow:hidden}
 .full{overflow:hidden}
-
 .wrap{width:100%;max-width:560px;height:100dvh;margin:0 auto;padding:clamp(8px,2.2vh,24px) 14px;
   display:grid;grid-template-columns:1fr;align-content:center;gap:clamp(6px,1.6vh,16px);overflow-y:auto}
 @supports (align-content:safe center){.wrap{align-content:safe center}}
@@ -74,7 +70,6 @@ button#go{margin-top:clamp(8px,1.8vh,14px);padding:clamp(9px,1.8vh,12px);min-hei
 .err{margin-top:4px}
 #wait .big{font-size:clamp(2.6rem,18vmin,7rem);margin:clamp(4px,2vh,16px) 0}
 #wait h1{font-size:clamp(1.1rem,5vmin,2rem)}
-
 @media (max-height:720px){
   .tiles{grid-template-columns:repeat(4,1fr);gap:6px}
   .tile.wide{grid-column:auto}
@@ -85,7 +80,6 @@ button#go{margin-top:clamp(8px,1.8vh,14px);padding:clamp(9px,1.8vh,12px);min-hei
   .hero small{display:none}
   .card h2{display:none}
 }
-
 @media (min-width:700px) and (min-aspect-ratio:11/10){
   .wrap{max-width:1000px;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(12px,3vw,32px)}
   .wrap > .notes{grid-column:1/3}
@@ -97,13 +91,10 @@ button#go{margin-top:clamp(8px,1.8vh,14px);padding:clamp(9px,1.8vh,12px);min-hei
   .card .note{display:none}
   .tile .v{font-size:1.1rem}
 }
-
 #pwBox{display:none}
 #pwBox .pwhint{font-size:.8rem;opacity:.75;margin:2px 0 0}
-
 #tool{display:none}
 #tool code{word-break:break-all;display:block;margin-top:8px;font-size:.8rem}
-
 .full{position:fixed;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:24px;flex-direction:column}
 #wait{background:var(--bg);z-index:5}
 #wait .big{font-size:3rem;font-weight:700;margin:12px 0}
@@ -120,13 +111,11 @@ button#go{margin-top:clamp(8px,1.8vh,14px);padding:clamp(9px,1.8vh,12px);min-hei
 </style>
 </head>
 <body>
-
 <div class="wrap" id="start">
   <div class="left">
     <div class="hero"><small>ONLINE TEST</small><h1 id="title"></h1></div>
     <div class="tiles" id="tiles"></div>
   </div>
-
   <div class="card">
     <h2>受験者情報</h2>
     <div class="grid">
@@ -145,26 +134,24 @@ button#go{margin-top:clamp(8px,1.8vh,14px);padding:clamp(9px,1.8vh,12px);min-hei
     <div class="err" id="err" role="alert"></div>
     <p class="note">※試験中に全画面を解除したり、他のタブ・アプリへ切り替えると、画面が閉じて警告画面になります。</p>
   </div>
-
   <div class="notes"><h2>📌 注意事項</h2><ul></ul></div>
-
   <div class="card" id="tool">
     <h2>先生用:ハッシュ作成</h2>
     <label for="tIn">パスワードを入力</label>
     <input id="tIn" type="text" autocomplete="off" placeholder="8文字以上の英数字を推奨">
+    <label for="tUrl">FormsのURL（暗号化するときだけ入力）</label>
+    <input id="tUrl" type="text" autocomplete="off">
     <button id="tBtn" type="button">ハッシュを作る</button>
     <code id="tOut"></code>
     <p class="note">出てきた値を CONFIG の START_PASSWORD_HASH または TEACHER_CODE_HASH に貼り付けます。</p>
   </div>
 </div>
-
 <div class="full" id="wait">
   <div id="waitTitle"></div>
   <div class="big" id="count">--:--</div>
   <div class="note">開始時刻になると自動で試験問題が表示されます。<br>このまま全画面で待ってください。</div>
   <div class="notes"><h2>📌 注意事項</h2><ul></ul></div>
 </div>
-
 <div id="exam">
   <div id="bar"><span id="who"></span><button id="noteBtn" type="button">📌 注意事項</button><button id="finBtn" type="button">✅ 提出した</button><span><span id="lbl">残り時間</span> <span id="timer">--:--</span></span></div>
   <div id="notePanel"><h2>📌 注意事項</h2><ul></ul><p class="note" style="margin:8px 0 0">もう一度「注意事項」を押すと閉じます。</p></div>
@@ -175,7 +162,6 @@ button#go{margin-top:clamp(8px,1.8vh,14px);padding:clamp(9px,1.8vh,12px);min-hei
   </div>
   <iframe id="frame" allow="fullscreen" referrerpolicy="no-referrer"></iframe>
 </div>
-
 <div class="full" id="lock">
   <h1 style="font-size:1.6rem">⚠ 画面が閉じました</h1>
   <p id="lockMsg"></p>
@@ -186,19 +172,18 @@ button#go{margin-top:clamp(8px,1.8vh,14px);padding:clamp(9px,1.8vh,12px);min-hei
     <div id="uErr"></div>
   </div>
 </div>
-
 <div class="full" id="done">
   <h1>試験終了</h1>
   <p class="note">制限時間になりました。<br>先生の指示に従ってください。</p>
 </div>
-
 <script>
 /* =====================================================
    ★ 設定 ★
    ===================================================== */
 const CONFIG = {
   // Microsoft Forms または Google Forms のURL(httpsで始まる正式なURL)
-  FORM_URL: "https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=Hp56IVpudUCx96VE1NJe0MpGYlc_FahDiWhRN_pjSL5UQkJWRVZVNlZMSTVKNEpNWDdMSFJQTjNVNC4u",
+  FORM_URL: "",
+  FORM_URL_ENC: "",  // #hash の画面で作った値を貼る
 
   // 試験のタイトル
   TITLE: "技術科 小テスト",
@@ -230,23 +215,19 @@ const CONFIG = {
     "📤 最後に必ず「送信」ボタンを押すこと。",
     "⏰ 制限時間後の猶予時間内に送信できなかった答案は提出されません。"
   ],
-
   // 先生用の再開コードのハッシュ値(SHA-256)。空文字 "" なら再開不可。
   TEACHER_CODE_HASH: "01be30bb4a27765c37462e6bf2a0bf8b6c109f9be9d81e6fd56455db1a736a43"
 };
 /* ===================================================== */
-
 const $ = id => document.getElementById(id);
 const USE_PW = !CONFIG.START_TIME;
 let active = false, finished = false, started = false, busy = false;
 let startMs = 0, endMs = 0, offset = 0, tick = null;
-
 async function sha256(s){
   const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
   return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2,"0")).join("");
 }
 const canHash = !!(window.crypto && crypto.subtle);
-
 $("title").textContent = CONFIG.TITLE;
 (function(){
   const hm = d => d.toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit",timeZone:"Asia/Tokyo"});
@@ -264,7 +245,6 @@ $("title").textContent = CONFIG.TITLE;
   $("tiles").innerHTML = h;
 })();
 if (USE_PW) $("pwBox").style.display = "block";
-
 (function(){
   const notes = CONFIG.NOTES || [];
   document.querySelectorAll(".notes ul, #notePanel ul").forEach(ul => {
@@ -278,20 +258,19 @@ $("noteBtn").onclick = () => {
   const p = $("notePanel");
   p.style.display = p.style.display === "block" ? "none" : "block";
 };
-
 if (location.hash === "#hash"){
   $("tool").style.display = "block";
   $("tBtn").onclick = async () => {
     if (!canHash){ $("tOut").textContent = "https のページで開いてください。"; return; }
     const v = $("tIn").value.trim();
-    $("tOut").textContent = v ? await sha256(v) : "パスワードを入力してください。";
+    const u = $("tUrl").value.trim();
+    $("tOut").textContent = !v ? "パスワードを入力してください。"
+    : "ハッシュ: " + await sha256(v) + (u ? " ／ FORM_URL_ENC: " + await encryptUrl(u, v) : "");
   };
 }
-
 function getName(){
   return `${$("sGrade").value}年${$("sClass").value.trim().replace(/組/g,"")}組 ${$("sNo").value}番 ${$("sName").value.trim()}`;
 }
-
 function normalize(u){
   let url;
   try { url = new URL(u.trim()); } catch(e){ return null; }
@@ -301,8 +280,23 @@ function normalize(u){
   if (h === "docs.google.com" && url.pathname.startsWith("/forms/")){ url.searchParams.set("embedded","true"); return url.toString(); }
   return null;
 }
-const FORM = normalize(CONFIG.FORM_URL);
-
+let FORM = USE_PW ? null : normalize(CONFIG.FORM_URL);
+async function aesKey(pw, salt){
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({name:"PBKDF2", salt, iterations:200000, hash:"SHA-256"},
+    base, {name:"AES-GCM", length:256}, false, ["encrypt", "decrypt"]);
+}
+async function encryptUrl(url, pw){
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({name:"AES-GCM", iv}, await aesKey(pw, salt), new TextEncoder().encode(url));
+  return btoa(String.fromCharCode(...salt, ...iv, ...new Uint8Array(ct)));
+}
+async function decryptUrl(enc, pw){
+  const b = Uint8Array.from(atob(enc), c => c.charCodeAt(0));
+  const pt = await crypto.subtle.decrypt({name:"AES-GCM", iv:b.slice(16,28)}, await aesKey(pw, b.slice(0,16)), b.slice(28));
+  return new TextDecoder().decode(pt);
+}
 async function syncClock(){
   try{
     const t0 = Date.now();
@@ -315,29 +309,23 @@ const now = () => Date.now() + offset;
 const fmt = ms => { const s = Math.max(0, Math.ceil(ms/1000)); const h = Math.floor(s/3600), m = Math.floor(s%3600/60), x = s%60;
   return (h ? h+":" : "") + String(m).padStart(2,"0") + ":" + String(x).padStart(2,"0"); };
 const exitFs = () => { try { (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch(e){} };
-
 $("go").onclick = async () => {
   if (busy) return; busy = true;
   try {
     $("err").textContent = "";
-    if (!FORM){ $("err").textContent = "FormsのURLが正しく設定されていません(先生に伝えてください)。"; return; }
-
     const no = parseInt($("sNo").value, 10);
     const cls = $("sClass").value.trim().replace(/組/g, "");
     if (!$("sGrade").value || !cls || !(no >= 1 && no <= 99) || !$("sName").value.trim()){
       $("err").textContent = "学年・クラス・番号(1〜99)・名前を正しく入力してください。"; return; }
-
     if (USE_PW){
       if (!CONFIG.START_PASSWORD_HASH){ $("err").textContent = "開始パスワードが設定されていません(先生に伝えてください)。"; return; }
       if (!canHash){ $("err").textContent = "https のページで開いてください(先生に伝えてください)。"; return; }
       if (!$("sPw").value.trim()){ $("err").textContent = "テスト開始パスワードを入力してください。"; return; }
     }
-
     try {
       const el = document.documentElement;
       await (el.requestFullscreen || el.webkitRequestFullscreen).call(el);
     } catch(e){ $("err").textContent = "全画面にできません。PC・Chromebook・iPadで開いてください。"; return; }
-
     if (USE_PW){
       const ok = (await sha256($("sPw").value.trim())) === CONFIG.START_PASSWORD_HASH;
       if (!ok){
@@ -346,11 +334,14 @@ $("go").onclick = async () => {
         return;
       }
     }
-
+    if (USE_PW){
+      try{ FORM = normalize(await decryptUrl(CONFIG.FORM_URL_ENC, $("sPw").value.trim())); }
+      catch(e){ FORM = null; }
+    }
+    if (!FORM){ exitFs(); $("err").textContent = "FormsのURLが正しく設定されていません(先生に伝えてください)。"; return; }
     await syncClock();
     startMs = USE_PW ? now() : new Date(CONFIG.START_TIME).getTime();
     endMs = startMs + CONFIG.TIME_LIMIT_MIN * 60000;
-
     if (now() >= endMs + CONFIG.GRACE_SEC * 1000){ endTest(); return; }
     active = true;
     keepAwake();
@@ -365,12 +356,23 @@ $("go").onclick = async () => {
     loop();
   } finally { busy = false; }
 };
-
+let badSince = 0;
+function checkScreen(){
+  if (!active || !started){ badSince = 0; return; }
+  const type = screen.orientation ? screen.orientation.type : "";
+  const land = type ? type.startsWith("landscape") : innerWidth > innerHeight;
+  const full = land ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
+  const bad = !document.hasFocus() || innerWidth < full * 0.9;
+  if (!bad){ badSince = 0; return; }
+  if (!badSince) badSince = Date.now();
+  else if (Date.now() - badSince > 1500){ badSince = 0; violation("画面分割・別ウィンドウ"); }
+}
 function loop(){
   if (finished) return;
+  checkScreen();
   const t = now();
   if (t < startMs){ $("count").textContent = fmt(startMs - t); return; }
-  if (!started){ started = true; $("wait").style.display = "none"; $("start").style.display = "none"; $("exam").style.display = "block"; $("frame").src = FORM; }
+  if (!started){ started = true; $("wait").style.display = "none"; $("start").style.display = "none"; $("exam").style.display = "block"; $("frame").src = FORM; saveState(); }
   const left = endMs - t, grace = CONFIG.GRACE_SEC * 1000;
   if (left <= -grace){ endTest(); return; }
   const bar = $("bar");
@@ -404,6 +406,7 @@ function releaseAwake(){
 }
 function endTest(){
   finished = true; active = false; clearInterval(tick);
+  saveState();
   releaseAwake();
   exitFs();
   $("frame").src = "about:blank";
@@ -411,7 +414,6 @@ function endTest(){
   ["exam","wait","lock","start"].forEach(i => $(i).style.display = "none");
   $("done").style.display = "flex";
 }
-
 let finArmed = false;
 $("finBtn").onclick = () => {
   if (!finArmed){
@@ -422,10 +424,10 @@ $("finBtn").onclick = () => {
   }
   endTest();
 };
-
 function violation(reason){
   if (!active || finished || !started) return;
   active = false;
+  lockReason = reason; saveState();
   $("exam").style.display = "none";
   $("notePanel").style.display = "none";
   const t = new Date().toLocaleString("ja-JP");
@@ -454,7 +456,6 @@ document.addEventListener("webkitfullscreenchange", fsLost);
 document.addEventListener("visibilitychange", () => { if (document.hidden) violation("他のタブ・アプリへ切替"); });
 document.addEventListener("visibilitychange", () => { if (!document.hidden && active && !finished) keepAwake(); });
 document.addEventListener("contextmenu", e => { if (active) e.preventDefault(); });
-
 $("unlock").onclick = async () => {
   $("uErr").textContent = "";
   if (!canHash){ $("uErr").textContent = "https のページで開いてください。"; return; }
@@ -470,9 +471,45 @@ $("unlock").onclick = async () => {
   }
   $("lock").style.display = "none";
   $("exam").style.display = "block";
+  lockReason = ""; saveState();
+  if (!$("frame").getAttribute("src")) $("frame").src = FORM;
   active = true;
   keepAwake();
 };
+const KEY = "examState:" + CONFIG.TITLE + ":" + (CONFIG.START_PASSWORD_HASH || CONFIG.START_TIME).slice(0, 16);
+let lockReason = "";
+const FIELDS = ["sGrade", "sClass", "sNo", "sName"];
+function saveState(){
+  try{
+    localStorage.setItem(KEY, JSON.stringify({
+      startMs, endMs, finished, reason: lockReason, form: FORM,
+      who: FIELDS.map(i => $(i).value), savedAt: Date.now()
+    }));
+  }catch(e){}
+}
+(async function restore(){
+  if (location.hash === "#reset" &&
+      (await sha256((prompt("先生用解除コード") || "").trim())) === CONFIG.TEACHER_CODE_HASH){
+    localStorage.removeItem(KEY);
+    return;
+  }
+  let s = null;
+  try{ s = JSON.parse(localStorage.getItem(KEY)); }catch(e){}
+  if (!s || Date.now() - s.savedAt > 3 * 3600000) return;
+  FIELDS.forEach((id, i) => $(id).value = s.who[i]);
+  $("start").style.display = "none";
+  if (s.finished){ finished = true; $("done").style.display = "flex"; return; }
+  startMs = s.startMs; endMs = s.endMs; FORM = s.form; started = true;
+  lockReason = s.reason || "再読み込み・開き直し";
+  saveState();
+  $("who").textContent = getName();
+  $("lockMsg").textContent = `${getName()} / ${new Date().toLocaleString("ja-JP")} / ${lockReason}`;
+  $("unlockBox").style.display = CONFIG.TEACHER_CODE_HASH ? "block" : "none";
+  $("lock").style.display = "flex";
+  await syncClock();
+  tick = setInterval(loop, 250);
+  loop();
+})();
 </script>
 </body>
 </html>
