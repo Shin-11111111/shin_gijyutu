@@ -83,8 +83,8 @@
             font-weight: 700;
             text-align: center;
             user-select: none;
-            color: #0ea5e9;
-            text-shadow: 0 0 15px rgba(14, 165, 233, 0.4);
+            color: #38bdf8;
+            text-shadow: 0 0 15px rgba(56, 189, 248, 0.4);
             transition: font-size 0.3s;
             margin-bottom: 2rem;
             min-height: 1.2em;
@@ -200,9 +200,9 @@
         .timer-box.static { cursor: default; }
         .timer-box.static:hover { transform: none; box-shadow: none; }
         .timer-box.selected {
-            box-shadow: 0 0 15px 4px rgba(14, 165, 233, 0.5);
-            border-color: #0ea5e9;
-            color: #0ea5e9;
+            box-shadow: 0 0 15px 4px rgba(56, 189, 248, 0.5);
+            border-color: #38bdf8;
+            color: #38bdf8;
             background-color: #1e293b;
         }
         .timer-box span {
@@ -325,19 +325,43 @@
         body.fullscreen #clockDisplay { font-size: 18vw; margin-bottom: 0.5rem; }
         body.fullscreen #clock-date { font-size: 2.5vw; color: #94a3b8; }
         body.light.fullscreen #clock-date { color: #64748b; }
+        #lapArea {
+            width: 100%;
+            max-width: 600px;
+            height: 180px;
+            flex-shrink: 0;
+            overflow-y: auto;
+            margin: 1rem auto 0;
+        }
+        #lapBtn:disabled { opacity: 0.4; cursor: not-allowed; }
+        #lapBtn:not(:disabled) { background-color: #7c3aed; color: #fff; }
+        #lapBtn:not(:disabled):hover { background-color: #6d28d9; }
+        #lapTable {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: center;
+            font-variant-numeric: tabular-nums;
+        }
+        #lapTable th, #lapTable td { padding: 8px; border-bottom: 1px solid #475569; }
+        #lapTable th { position: sticky; top: 0; background: #334155; }
+        body.light #lapTable th { background: #e2e8f0; }
+        body.light #lapTable th, body.light #lapTable td { border-color: #cbd5e1; }
+        body.fullscreen #lapArea { display: none !important; }
+        @media (max-width: 767px) {
+            #stopwatchDisplay.long { font-size: 11vw; }
+        }
+        body.fullscreen #stopwatchDisplay.long { font-size: 15vw; }
     </style>
 </head>
 <body>
-
     <div id="tabs">
         <button onclick="showTab('timer')">タイマー</button>
         <button onclick="showTab('alarm')">アラーム</button>
         <button onclick="showTab('stopwatch')">ストップウォッチ</button>
         <button onclick="showTab('repeatTimer')">繰り返し</button>
         <button onclick="showTab('clock')">現在時刻</button>
-        <button id="theme-toggle" onclick="toggleTheme()" title="ライト/ダーク切り替え">☀️ライトモード</button>
+        <button id="theme-toggle" onclick="toggleTheme()" title="ライト/ダーク切り替え">ライトモード</button>
     </div>
-
     <div id="content-container">
         <div id="content">
             <div id="timer">
@@ -360,9 +384,8 @@
                     <input type="text" id="endMessageInput" maxlength="20" placeholder="時間です！" autocomplete="off">
                 </div>
             </div>
-
             <div id="alarm" style="display:none;">
-                <div class="time-display" id="alarmCountdown">--:--:--</div>
+                <div class="time-display" id="alarmCountdown">--:--</div>
                 <div class="controls">
                     <input type="time" id="alarmTime">
                     <button class="control start-btn" onclick="setAlarm()">アラーム設定</button>
@@ -375,18 +398,25 @@
                     <input type="text" id="alarmEndMessageInput" maxlength="20" placeholder="時間です！" autocomplete="off">
                 </div>
             </div>
-
             <div id="stopwatch" style="display:none;">
-                <div class="time-display" id="stopwatchDisplay">00:00:00</div>
+                <div class="time-display" id="stopwatchDisplay">00:00.00</div>
                 <div class="controls">
                     <button class="control start-btn" onclick="startStopwatch()">開始</button>
+                    <button class="control" id="lapBtn" onclick="lapStopwatch()" disabled>ラップ</button>
                     <button class="control pause-btn" onclick="pauseStopwatch()">一時停止</button>
                     <button class="control reset-btn" onclick="resetStopwatch()">リセット</button>
                     <button class="control fullscreen-btn" onclick="toggleFullScreen()">全画面</button>
                     <button class="control fullscreen-btn" onclick="togglePiP()">PiP</button>
                 </div>
+                <div id="lapArea" style="visibility:hidden;">
+                    <table id="lapTable">
+                        <thead>
+                            <tr><th>ラップ</th><th>ラップタイム</th><th>累計</th></tr>
+                        </thead>
+                        <tbody id="lapBody"></tbody>
+                    </table>
+                </div>
             </div>
-
             <div id="repeatTimer" style="display:none; flex-direction: column; justify-content: center; align-items: center;">
                 <div class="time-display" id="repeatTimerDisplay">00:00</div>
 
@@ -407,7 +437,6 @@
                         <span id="repeatProgress" style="font-size:0.85rem; color:#94a3b8; margin-top:4px; display:block;">0 / 0</span>
                     </div>
                 </div>
-
                 <div class="controls">
                     <button class="control" onclick="addTimeToSelected(300)">+5分</button>
                     <button class="control" onclick="addTimeToSelected(60)">+1分</button>
@@ -446,9 +475,7 @@
         messageBox.classList.add('custom-message', type);
         messageBox.textContent = message;
         document.body.appendChild(messageBox);
-
         setTimeout(() => messageBox.classList.add('show'), 10);
-
         setTimeout(() => {
             messageBox.classList.remove('show');
             messageBox.addEventListener('transitionend', () => messageBox.remove());
@@ -458,21 +485,18 @@
     function showTab(tabName) {
         document.querySelectorAll('#tabs button').forEach(btn => btn.classList.remove('active'));
         document.querySelector(`#tabs button[onclick="showTab('${tabName}')"]`).classList.add('active');
-        
         document.querySelectorAll('#content > div').forEach(div => div.style.display = 'none');
-
         const tabElement = document.getElementById(tabName);
         tabElement.style.display = 'flex';
         tabElement.style.flexDirection = 'column';
-
         currentTab = tabName;
-
         if (tabName === 'clock') {
             startClock();
         } else {
             stopClock();
         }
         refitMessages();
+        updateWakeLock();
     }
     let totalTime = 0;
     let timerId = null;
@@ -511,7 +535,6 @@
         el.style.whiteSpace = 'nowrap';
         const base = parseFloat(getComputedStyle(el).fontSize);
         const minSize = 14;
-
         let size = base;
         if (el.scrollWidth > el.clientWidth) size = Math.floor(base * el.clientWidth / el.scrollWidth);
         el.style.fontSize = size + 'px';
@@ -519,7 +542,6 @@
             size -= 1;
             el.style.fontSize = size + 'px';
         }
-
         if (size < base * 0.6) {
             el.style.whiteSpace = 'normal';
             size = base;
@@ -587,12 +609,10 @@
         clearAlarm();
         const time = document.getElementById('alarmTime').value;
         if (!time) { showMessage('時刻を設定してください', 'error'); return; }
-        
         const now = new Date();
         const [h, m] = time.split(':').map(Number);
         alarmTargetTime = new Date(); 
         alarmTargetTime.setHours(h, m, 0, 0);
-      
         let isTomorrow = false;
         if (alarmTargetTime <= now) {
             alarmTargetTime.setDate(alarmTargetTime.getDate() + 1);
@@ -610,7 +630,6 @@
     function updateAlarmCountdown() {
         const now = new Date();
         const diff = Math.max(0, Math.ceil((alarmTargetTime - now) / 1000));
-        
         if (diff <= 0 && alarmTargetTime) {
             clearInterval(alarmInterval); 
             alarmInterval = null;
@@ -624,8 +643,9 @@
         const h = Math.floor(diff / 3600);
         const m = Math.floor((diff % 3600) / 60);
         const s = diff % 60;
+        const mmss = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
         setDisplay('alarmCountdown',
-            `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`);
+            h > 0 ? `${String(h).padStart(2, '0')}:${mmss}` : mmss);
     }
     function clearAlarm() {
         stopAlarm();
@@ -633,44 +653,78 @@
             clearInterval(alarmInterval);
             showMessage('アラームを解除しました', 'info');
         }
-        setDisplay('alarmCountdown', '--:--:--');
+        setDisplay('alarmCountdown', '--:--');
         alarmInterval = null;
         alarmTargetTime = null;
         updateWakeLock();
     }
     let stopwatchTime = 0;
     let stopwatchId = null;
+    let stopwatchStartedAt = 0;
+    function currentStopwatchTime() {
+        return Math.floor((Date.now() - stopwatchStartedAt) / 10);
+    }
     function updateStopwatchDisplay() {
-        let h = Math.floor(stopwatchTime / 3600);
-        let m = Math.floor((stopwatchTime % 3600) / 60);
-        let s = stopwatchTime % 60;
-        document.getElementById('stopwatchDisplay').textContent = 
-            String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+        const el = document.getElementById('stopwatchDisplay');
+        el.textContent = formatLapTime(stopwatchTime);
+        el.classList.toggle('long', stopwatchTime >= 360000);
     }
     function startStopwatch() {
         if (stopwatchId !== null) return;
+        document.getElementById('lapBtn').disabled = false;
         showMessage('ストップウォッチを開始しました', 'success');
-        const startedAt = Date.now() - stopwatchTime * 1000;
+        stopwatchStartedAt = Date.now() - stopwatchTime * 10;
         stopwatchId = setInterval(() => {
-            stopwatchTime = Math.floor((Date.now() - startedAt) / 1000);
+            stopwatchTime = currentStopwatchTime();
             updateStopwatchDisplay();
-        }, 250);
+        }, 10);
         updateWakeLock();
     }
     function pauseStopwatch(showMsg = true) { 
         const wasRunning = stopwatchId !== null;
+        if (wasRunning) {
+            stopwatchTime = currentStopwatchTime();
+            updateStopwatchDisplay();
+        }
         clearInterval(stopwatchId); 
         stopwatchId = null;
+        document.getElementById('lapBtn').disabled = true;
         updateWakeLock();
         if (showMsg && wasRunning) showMessage('ストップウォッチを一時停止しました', 'info');
+    }
+    let lapCount = 0;
+    let lastLapTime = 0;
+    function formatLapTime(time) {
+        const pad = v => String(v).padStart(2, '0');
+        const h = Math.floor(time / 360000);
+        const m = Math.floor((time % 360000) / 6000);
+        const s = Math.floor((time % 6000) / 100);
+        const text = `${pad(m)}:${pad(s)}.${pad(time % 100)}`;
+        return h > 0 ? `${pad(h)}:${text}` : text;
+    }
+    function lapStopwatch() {
+        if (stopwatchId === null) {
+            showMessage('計測中にラップを押してください', 'error');
+            return;
+        }
+        stopwatchTime = currentStopwatchTime();
+        lapCount++;
+        const row = document.getElementById('lapBody').insertRow(0);
+        [lapCount, formatLapTime(stopwatchTime - lastLapTime), formatLapTime(stopwatchTime)]
+            .forEach(value => row.insertCell().textContent = value);
+        lastLapTime = stopwatchTime;
+        document.getElementById('lapArea').style.visibility = 'visible';
     }
     function resetStopwatch() { 
         pauseStopwatch(false); 
         stopwatchTime = 0; 
+        lapCount = 0;
+        lastLapTime = 0;
+        document.getElementById('lapBody').textContent = '';
+        document.getElementById('lapArea').style.visibility = 'hidden';
         updateStopwatchDisplay(); 
         showMessage('ストップウォッチをリセットしました', 'info');
     }
-
     let selectedTimer = 'timer1';
     let timer1Seconds = 0;
     let timer2Seconds = 0;
@@ -680,7 +734,6 @@
     let repeatTimeLeft = 0;
     let currentRepeat = 0;
     let repeatEndAt = 0;
-
     function formatTime(sec) {
         const m = Math.floor(sec / 60);
         const s = sec % 60;
@@ -696,7 +749,6 @@
         if (repeatTimerId !== null) return;
         let targetSeconds = selectedTimer === 'timer1' ? timer1Seconds : timer2Seconds;
         targetSeconds = Math.max(0, targetSeconds + sec);
-
         if (selectedTimer === 'timer1') {
             timer1Seconds = targetSeconds;
             document.getElementById('timer1Value').textContent = formatTime(timer1Seconds);
@@ -717,7 +769,6 @@
     function updateRepeatTimerDisplay(running = (repeatTimerId !== null)) {
         setDisplay('repeatTimerDisplay', formatTime(repeatTimeLeft));
         document.getElementById('repeatProgress').textContent = `${Math.ceil(currentRepeat / 2)} / ${repeatCount}`;
-        
         if (running) {
             document.getElementById('timer1Box').classList.toggle('selected', isTimer1Turn);
             document.getElementById('timer2Box').classList.toggle('selected', !isTimer1Turn);
@@ -738,7 +789,6 @@
         }
         document.getElementById('repeatTimesInput').style.color = '#94a3b8';
         document.getElementById('repeatProgress').style.color = '';
-
         const isResume = repeatTimeLeft > 0;
         unlockAudio();
         document.getElementById('repeatEndMessageInput').blur();
@@ -752,7 +802,6 @@
             showMessage(custom || '繰り返しタイマーが完了しました', 'success');
             return;
         }
-
         if (isResume) {
             showMessage('繰り返しタイマーを再開しました', 'info');
         } else {
@@ -760,7 +809,6 @@
             showMessage(isTimer1Turn ? `タイマー① 開始 (${formatTime(timer1Seconds)})` : `タイマー② 開始 (${formatTime(timer2Seconds)})`, 'info');
         }
         updateRepeatTimerDisplay(true);
-
         repeatEndAt = Date.now() + repeatTimeLeft * 1000;
         repeatTimerId = setInterval(() => {
             repeatTimeLeft = Math.max(0, Math.ceil((repeatEndAt - Date.now()) / 1000));
@@ -778,7 +826,6 @@
         }, 250);
         updateWakeLock();
     }
-    
     function pauseRepeatTimer(showMessageOnPause = true) {
         const wasRunning = repeatTimerId !== null;
         clearInterval(repeatTimerId);
@@ -788,7 +835,6 @@
             showMessage('繰り返しタイマーを一時停止しました', 'info');
         }
     }
-    
     function resetRepeatTimer(clearAll = true, showMessageOnReset = true) {
         pauseRepeatTimer(false);
         if (showMessageOnReset) stopAlarm();
@@ -807,12 +853,10 @@
             document.getElementById('repeatProgress').style.color = '#94a3b8';
         }
         selectTimer('timer1');
-        
         if (showMessageOnReset) {
             showMessage('繰り返しタイマーをリセットしました', 'info');
         }
     }
-
     function toggleFullScreen() {
         const body = document.body;
         if (!document.documentElement.requestFullscreen) {
@@ -844,10 +888,8 @@
         canvas.height = 400 * dpr;
         const ctx = canvas.getContext('2d');
         ctx.scale(dpr, dpr);
-
         const font = new FontFace('Inter', 'url(https://fonts.gstatic.com/s/inter/v13/UcCO3FwrK3iLTeHuS_fvQtMwCp50KnMw2boKoduKmMEVuLyfAZ9hiJ-Ek-_EeA.woff2)');
         await font.load().then(f => document.fonts.add(f)).catch(() => {});
-
         function drawFrame() {
             const display = document.querySelector('#' + currentTab + ' .time-display');
             const text = display ? display.textContent : '--';
@@ -855,14 +897,32 @@
             const W = 800, H = 400;
             ctx.fillStyle = isDark ? '#1e293b' : '#f1f5f9';
             ctx.fillRect(0, 0, W, H);
-            ctx.fillStyle = '#0ea5e9';
+            ctx.fillStyle = isDark ? '#38bdf8' : '#0ea5e9';
             ctx.textAlign = 'center';
-
+            const isTime = str => /^[0-9:.\-]+$/.test(str);
+            const charWidth = c => /[0-9]/.test(c)
+                ? Math.max(...[...'0123456789'].map(d => ctx.measureText(d).width))
+                : ctx.measureText(c).width;
+            const textWidth = str => isTime(str)
+                ? [...str].reduce((sum, c) => sum + charWidth(c), 0)
+                : ctx.measureText(str).width;
             const fitFont = (str, size) => {
                 ctx.font = `bold ${size}px Inter, sans-serif`;
-                while (ctx.measureText(str).width > W - 40 && size > 24) {
+                while (textWidth(str) > W - 40 && size > 24) {
                     size -= 4;
                     ctx.font = `bold ${size}px Inter, sans-serif`;
+                }
+            };
+            const drawText = (str, y) => {
+                if (!isTime(str)) {
+                    ctx.fillText(str, W / 2, y);
+                    return;
+                }
+                let x = (W - textWidth(str)) / 2;
+                for (const c of str) {
+                    const w = charWidth(c);
+                    ctx.fillText(c, x + w / 2, y);
+                    x += w;
                 }
             };
             if (currentTab === 'clock') {
@@ -871,17 +931,15 @@
                 ctx.textBaseline = 'middle';
                 ctx.fillText(dateText, W / 2, H / 2 - 100);
                 fitFont(text, 160);
-                ctx.fillText(text, W / 2, H / 2 + 60);
+                drawText(text, H / 2 + 60);
             } else {
                 ctx.textBaseline = 'middle';
                 fitFont(text, 160);
-                ctx.fillText(text, W / 2, H / 2);
+                drawText(text, H / 2);
             }
-
             pipAnimId = requestAnimationFrame(drawFrame);
         }
         drawFrame();
-
         const stream = canvas.captureStream(30);
         video.srcObject = stream;
         await video.play();
@@ -892,11 +950,9 @@
             cancelAnimationFrame(pipAnimId);
         }
     }
-
     document.addEventListener('leavepictureinpicture', () => {
         cancelAnimationFrame(pipAnimId);
     });
-
     document.addEventListener('fullscreenchange', () => {
         if (!document.fullscreenElement) {
             document.body.classList.remove('fullscreen');
@@ -905,10 +961,10 @@
     });
     let wakeLock = null;
     let wakeLockPending = false;
-
     function isAnyTimerRunning() {
         return timerId !== null || alarmInterval !== null ||
-            stopwatchId !== null || repeatTimerId !== null;
+            stopwatchId !== null || repeatTimerId !== null ||
+            currentTab === 'clock';
     }
     function releaseWakeLock() {
         if (!wakeLock) return;
@@ -916,10 +972,20 @@
         wakeLock = null;
         lock.release().catch(() => {});
     }
+    let wakeLockWarned = false;
+    function warnWakeLock() {
+        if (wakeLockWarned) return;
+        wakeLockWarned = true;
+        showMessage('スリープを防止できません。端末の設定を確認してください', 'error');
+    }
     async function updateWakeLock() {
-        if (!('wakeLock' in navigator)) return;
         if (!isAnyTimerRunning()) {
             releaseWakeLock();
+            return;
+        }
+        if (document.visibilityState !== 'visible') return;
+        if (!('wakeLock' in navigator)) {
+            warnWakeLock();
             return;
         }
         if (wakeLock || wakeLockPending) return;
@@ -932,16 +998,17 @@
             });
             if (!isAnyTimerRunning()) releaseWakeLock();
         } catch (e) {
+            warnWakeLock();
         } finally {
             wakeLockPending = false;
         }
     }
+    setInterval(updateWakeLock, 10000);
     document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') updateWakeLock();
     });
     let audioCtx = null;
     let beepNodes = [];
-
     function getAudioContext() {
         const AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return null;
@@ -993,23 +1060,19 @@
         playBeep(sets);
         showMessage(message, 'success');
     }
-    
     window.onload = () => {
         showTab('timer');
         updateTimerDisplay();
         updateStopwatchDisplay();
-        
         resetRepeatTimer(false, false); 
         updateRepeatCount();
-
         try {
             if (localStorage.getItem('theme') === 'light') {
                 document.body.classList.add('light');
-                document.getElementById('theme-toggle').textContent = '🌙ナイトモード';
+                document.getElementById('theme-toggle').textContent = 'ナイトモード';
             }
         } catch (e) { }
     }
-
     let clockIntervalId = null;
     const weekdays = ['日', '月', '火', '水', '木', '金', '土'];
     function updateClockDisplay() {
@@ -1018,7 +1081,6 @@
         const m = String(now.getMinutes()).padStart(2, '0');
         const s = String(now.getSeconds()).padStart(2, '0');
         document.getElementById('clockDisplay').textContent = `${h}:${m}:${s}`;
-
         const y = now.getFullYear();
         const mo = now.getMonth() + 1;
         const d = now.getDate();
@@ -1037,7 +1099,7 @@
     }
     function toggleTheme() {
         const isLight = document.body.classList.toggle('light');
-        document.getElementById('theme-toggle').textContent = isLight ? '🌙ナイトモード' : '☀️ライトモード';
+        document.getElementById('theme-toggle').textContent = isLight ? 'ナイトモード' : 'ライトモード';
         try { localStorage.setItem('theme', isLight ? 'light' : 'dark'); } catch (e) {}
     }
   </script>
