@@ -43,10 +43,21 @@
         #tabs button:hover { background: #475569; color: #f8fafc; }
         #tabs button.active { background: #0ea5e9; color: white; font-weight: 600; }
         @media (min-width: 768px) {
-            #tabs { overflow-y: auto; }
+            body { flex-direction: row; }
+            #tabs {
+                width: 200px;
+                flex-direction: column;
+                height: 100%;
+                box-shadow: 4px 0 6px -1px rgba(0, 0, 0, 0.1);
+                overflow-y: auto;
+            }
+            #tabs button { flex-grow: 0; }
         }
         @media (min-width: 768px) and (max-height: 450px) {
             #tabs button { padding: 0.5rem; }
+        }
+        @media (min-width: 768px) and (hover: hover) and (pointer: fine) {
+            #theme-toggle { margin-top: auto; }
         }
         @media (max-width: 767px) {
             #tabs { display: grid; grid-template-columns: repeat(3, 1fr); }
@@ -299,16 +310,6 @@
         #theme-toggle:hover { color: #f8fafc; }
         body.light #theme-toggle { color: #475569; }
         body.light #theme-toggle:hover { color: #0f172a; }
-        @media (min-width: 768px) {
-            #tabs { position: relative; }
-            #theme-toggle {
-                position: absolute;
-                bottom: 0;
-                left: 0;
-                width: 100%;
-                text-align: center;
-            }
-        }
         #clock-date {
             font-size: 1.3rem;
             color: #94a3b8;
@@ -1265,13 +1266,14 @@
         return audioCtx;
     }
     function unlockAudio() {
+        if (navigator.audioSession) navigator.audioSession.type = 'playback';
         const ctx = getAudioContext();
         if (ctx && ctx.state !== 'running') ctx.resume();
     }
     // ===== 音の設定 =====
     const BEEP_PITCH    = 880;   // 音の高さ（大きいほど高い音）
     const BEEP_LENGTH   = 0.25;  // 「ピッ」1回の長さ（秒）
-    const BEEP_GAP      = 0.35;   // 「ピッ」と次の「ピッ」の間隔（秒）※BEEP_LENGTH より 0.1 以上大きくする
+    const BEEP_GAP      = 0.1;   // 「ピッ」と次の「ピッ」の間隔（秒）※BEEP_LENGTH より 0.1 以上大きくする
     const BEEPS_PER_SET = 3;     // 「ピピピ」の「ピッ」の数
     const SET_PAUSE     = 0.6;   // 「ピピピ」と次の「ピピピ」の間の休み（秒）
     const BEEP_VOLUME   = 0.4;   // 音量（0〜1）
