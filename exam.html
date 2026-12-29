@@ -71,7 +71,7 @@ button#go{margin-top:clamp(8px,1.8vh,14px);padding:clamp(9px,1.8vh,12px);min-hei
 #wait .big{font-size:clamp(2.6rem,18vmin,7rem);margin:clamp(4px,2vh,16px) 0}
 #wait h1{font-size:clamp(1.1rem,5vmin,2rem)}
 @media (max-height:720px){
-  .tiles{grid-template-columns:repeat(4,1fr);gap:6px}
+  .tiles{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
   .tile.wide{grid-column:auto}
   .tile .k{font-size:.65rem}
   .card .note{display:none}
@@ -83,7 +83,7 @@ button#go{margin-top:clamp(8px,1.8vh,14px);padding:clamp(9px,1.8vh,12px);min-hei
 @media (min-width:700px) and (min-aspect-ratio:11/10){
   .wrap{max-width:1000px;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(12px,3vw,32px)}
   .wrap > .notes{grid-column:1/3}
-  .tiles{grid-template-columns:1fr 1fr}
+  .tiles{grid-template-columns:1fr 1fr;grid-auto-flow:row}
   .tile.wide{grid-column:1/3}
   .card .note{display:block}
 }
@@ -104,7 +104,8 @@ button#go{margin-top:clamp(8px,1.8vh,14px);padding:clamp(9px,1.8vh,12px);min-hei
 #lock{background:#b91c1c;color:#fff;z-index:10}
 #lock input{max-width:280px;margin:8px auto;color:#000;background:#fff}
 #lock button{background:#fff;color:#b91c1c;min-height:44px}
-#done{background:var(--bg);z-index:9}
+#done{background:var(--bg);z-index:9;justify-content:safe center;overflow-y:auto}
+#resetBox{width:100%;max-width:280px;margin-top:24px}
 #exam{position:fixed;inset:0;display:none;background:#fff}
 #bar{height:40px;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 10px;background:#1e293b;color:#fff;font-size:.95rem}
 #bar.warn{background:#b45309}#bar.danger{background:#b91c1c}
@@ -180,7 +181,14 @@ button#go{margin-top:clamp(8px,1.8vh,14px);padding:clamp(9px,1.8vh,12px);min-hei
 </div>
 <div class="full" id="done">
   <h1>試験終了</h1>
-  <p class="note">制限時間になりました。<br>先生の指示に従ってください。</p>
+  <p class="note">試験は終了しました。<br>先生の指示に従ってください。</p>
+  <h2 style="font-size:1rem">違反記録</h2>
+  <ul id="doneLog" style="max-height:40vh;overflow-y:auto;text-align:left"></ul>
+  <div id="resetBox">
+    <input id="rCode" type="password" placeholder="先生用解除コード" autocomplete="new-password">
+    <button id="rBtn" type="button">連続受験用（先生用）</button>
+    <div class="err" id="rErr" role="alert"></div>
+  </div>
 </div>
 <script>
 /* =====================================================
@@ -188,13 +196,15 @@ button#go{margin-top:clamp(8px,1.8vh,14px);padding:clamp(9px,1.8vh,12px);min-hei
    ===================================================== */
 const CONFIG = {
   // Microsoft Forms または Google Forms のURL(httpsで始まる正式なURL)
+  // 一斉開始モードの場合はここにURLを貼る。パスワード開始モードの場合は空文字 "" にする。
   FORM_URL: "",
+  // パスワード開始モードの場合は、ここに暗号化されたURLを貼る。
   FORM_URL_ENC: "Iu45ST//dHKbBF2aHnU2zX5bEYXg0E6nS0iZUxxzWAO2pOUw21FyQ6JrmxF9IzqVJcN5nr3nIaEN9a3EmepeMIPwoP5MGAJj4f3235lK9uAL41ymaKzSCyf9zlmNnZ8mehhmG1wKLtDKbYJ5288RUerkq2IcrtHDbnTqRfgmp4XfBI6aPeUKjw32sCZ3Mbmf8jGh+K+0WBDnpkel5dAlthm5XRpAaaFl9hJXPH0bZjTFkDANIA==",  // #hash の画面で作った値を貼る
 
   // 試験のタイトル
   TITLE: "技術科 小テスト",
 
-  // 一斉開始時刻(日本時間)。形式: "年-月-日T時:分:秒+09:00"
+  // 一斉開始時刻(日本時間)。形式: "年-月-日T時:分:秒+09:00"例：START_TIME: "2027-01-12T10:00:00+09:00"
   // 空文字 "" にすると「パスワード開始モード」になる
   // 受験者情報の下にパスワード欄が表示され、正しいパスワードを入力した時点でその生徒の試験がスタート(制限時間はその時点から数える)。
   START_TIME: "",
@@ -217,6 +227,8 @@ const CONFIG = {
   NOTES: [
     "🚫 Escキーは押さないこと(全画面が解除され、画面が閉じます)。",
     "🚫 他のタブやアプリを開かないこと。",
+    "🚫 画面を分割して他の画面を表示しないこと。",
+    "🚫 ブラウザの再読み込みや戻るボタンを押さないこと。",
     "✋ わからないことがあれば、手をあげて先生に聞くこと。",
     "📤 最後に必ず「送信」ボタンを押すこと。",
     "⏰ 制限時間後の猶予時間内に送信できなかった答案は提出されません。"
@@ -227,6 +239,7 @@ const CONFIG = {
 /* ===================================================== */
 const $ = id => document.getElementById(id);
 const USE_PW = !CONFIG.START_TIME;
+const NEED_PW = USE_PW || !!CONFIG.FORM_URL_ENC;
 let active = false, finished = false, started = false, busy = false;
 let startMs = 0, endMs = 0, offset = 0, tick = null;
 async function sha256(s){
@@ -250,7 +263,8 @@ $("title").textContent = CONFIG.TITLE;
   h += `<div class="tile wide accent"><div class="k">制限時間</div><div class="v">${CONFIG.TIME_LIMIT_MIN}<span style="font-size:1rem"> 分</span></div></div>`;
   $("tiles").innerHTML = h;
 })();
-if (USE_PW) $("pwBox").style.display = "block";
+if (NEED_PW) $("pwBox").style.display = "block";
+if (NEED_PW && !USE_PW) document.querySelector("#pwBox .pwhint").textContent = "入力して開始ボタンを押すと、開始時刻まで待機します。";
 (function(){
   const notes = CONFIG.NOTES || [];
   document.querySelectorAll(".notes ul, #notePanel ul").forEach(ul => {
@@ -299,7 +313,7 @@ function normalize(u){
   if (h === "docs.google.com" && url.pathname.startsWith("/forms/")){ url.searchParams.set("embedded","true"); return url.toString(); }
   return null;
 }
-let FORM = USE_PW ? null : normalize(CONFIG.FORM_URL);
+let FORM = NEED_PW ? null : normalize(CONFIG.FORM_URL);
 async function aesKey(pw, salt){
   const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
   return crypto.subtle.deriveKey({name:"PBKDF2", salt, iterations:200000, hash:"SHA-256"},
@@ -336,7 +350,7 @@ $("go").onclick = async () => {
     const cls = $("sClass").value.trim().replace(/組/g, "");
     if (!$("sGrade").value || !cls || !(no >= 1 && no <= 99) || !$("sName").value.trim()){
       $("err").textContent = "学年・クラス・番号(1〜99)・名前を正しく入力してください。"; return; }
-    if (USE_PW){
+    if (NEED_PW){
       if (!CONFIG.START_PASSWORD_HASH){ $("err").textContent = "開始パスワードが設定されていません(先生に伝えてください)。"; return; }
       if (!canHash){ $("err").textContent = "https のページで開いてください(先生に伝えてください)。"; return; }
       if (!$("sPw").value.trim()){ $("err").textContent = "テスト開始パスワードを入力してください。"; return; }
@@ -345,7 +359,7 @@ $("go").onclick = async () => {
       const el = document.documentElement;
       await (el.requestFullscreen || el.webkitRequestFullscreen).call(el);
     } catch(e){ $("err").textContent = "全画面にできません。PC・Chromebook・iPadで開いてください。"; return; }
-    if (USE_PW){
+    if (NEED_PW){
       const ok = (await sha256($("sPw").value.trim())) === CONFIG.START_PASSWORD_HASH;
       if (!ok){
         exitFs();
@@ -353,7 +367,7 @@ $("go").onclick = async () => {
         return;
       }
     }
-    if (USE_PW){
+    if (NEED_PW){
       try{ FORM = normalize(await decryptUrl(CONFIG.FORM_URL_ENC, $("sPw").value.trim())); }
       catch(e){ FORM = null; }
     }
@@ -362,6 +376,8 @@ $("go").onclick = async () => {
     startMs = USE_PW ? now() : new Date(CONFIG.START_TIME).getTime();
     endMs = startMs + CONFIG.TIME_LIMIT_MIN * 60000;
     if (now() >= endMs + CONFIG.GRACE_SEC * 1000){ endTest(); return; }
+    if (!(document.fullscreenElement || document.webkitFullscreenElement)) {
+    $("err").textContent = "全画面が解除されました。もう一度押してください。"; return; }
     active = true;
     keepAwake();
     $("who").textContent = getName();
@@ -381,7 +397,8 @@ function checkScreen(){
   const type = screen.orientation ? screen.orientation.type : "";
   const land = type ? type.startsWith("landscape") : innerWidth > innerHeight;
   const full = land ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
-  const bad = !document.hasFocus() || innerWidth < full * 0.9;
+  const width = window.outerWidth || innerWidth;
+  const bad = !document.hasFocus() || width < full * 0.9;
   if (!bad){ badSince = 0; return; }
   if (!badSince) badSince = Date.now();
   else if (Date.now() - badSince > 1500){ badSince = 0; violation("画面分割・別ウィンドウ"); }
@@ -431,6 +448,7 @@ function endTest(){
   $("frame").src = "about:blank";
   $("grace").style.display = "none"; $("exam").classList.remove("over"); $("notePanel").style.display = "none";
   ["exam","wait","lock","start"].forEach(i => $(i).style.display = "none");
+  showLog();
   $("done").style.display = "flex";
 }
 let finArmed = false;
@@ -443,8 +461,14 @@ $("finBtn").onclick = () => {
   }
   endTest();
 };
+let leaving = false;
+window.addEventListener("pagehide", () => { leaving = true; });
+window.addEventListener("pageshow", e => {
+  leaving = false;
+  if (e.persisted) location.reload();
+});
 function violation(reason){
-  if (!active || finished || !started) return;
+  if (leaving || !active || finished || !started) return;
   active = false;
   lockReason = reason; saveState();
   $("exam").style.display = "none";
@@ -453,14 +477,29 @@ function violation(reason){
   $("lockMsg").textContent = `${getName()} / ${t} / ${reason}`;
   $("unlockBox").style.display = CONFIG.TEACHER_CODE_HASH ? "block" : "none";
   $("lock").style.display = "flex";
+  addLog(reason, t);
+}
+function addLog(reason, time){
   try{
     const log = JSON.parse(localStorage.getItem("examLog") || "[]");
-    log.push({name:getName(), time:t, reason});
+    log.push({key:KEY, name:getName(), time, reason});
     localStorage.setItem("examLog", JSON.stringify(log));
   }catch(e){}
 }
+function showLog(){
+  let lines;
+  try{
+    lines = JSON.parse(localStorage.getItem("examLog") || "[]")
+      .filter(x => x.key === KEY && x.name === getName())
+      .map(x => `${x.time} / ${x.reason}`);
+    if (!lines.length) lines = ["違反記録はありません"];
+  }catch(e){ lines = ["違反記録を読み込めませんでした"]; }
+  $("doneLog").replaceChildren(...lines.map(text => {
+    const li = document.createElement("li"); li.textContent = text; return li;
+  }));
+}
 function fsLost(){
-  if (document.fullscreenElement || document.webkitFullscreenElement) return;
+  if (leaving || document.fullscreenElement || document.webkitFullscreenElement) return;
   if (!started && active){
     active = false; clearInterval(tick);
     $("wait").style.display = "none";
@@ -495,7 +534,7 @@ $("unlock").onclick = async () => {
   active = true;
   keepAwake();
 };
-const KEY = "examState:" + CONFIG.TITLE + ":" + (CONFIG.START_PASSWORD_HASH || CONFIG.START_TIME).slice(0, 16);
+const KEY = "examState:" + CONFIG.TITLE + ":" + (USE_PW ? CONFIG.START_PASSWORD_HASH.slice(0, 16) : CONFIG.START_TIME);
 let lockReason = "";
 const FIELDS = ["sGrade", "sClass", "sNo", "sName"];
 function saveState(){
@@ -506,6 +545,17 @@ function saveState(){
     }));
   }catch(e){}
 }
+$("rBtn").onclick = async () => {
+  $("rErr").textContent = "";
+  if (!canHash){ $("rErr").textContent = "https のページで開いてください。"; return; }
+  if (!CONFIG.TEACHER_CODE_HASH || (await sha256($("rCode").value.trim())) !== CONFIG.TEACHER_CODE_HASH){
+    $("rErr").textContent = "コードが違います"; return;
+  }
+  try{ localStorage.removeItem(KEY); }
+  catch(e){ $("rErr").textContent = "リセットできませんでした。"; return; }
+  history.replaceState(null, "", location.pathname + location.search);
+  location.reload();
+};
 (async function restore(){
   if (location.hash === "#reset" &&
       (await sha256((prompt("先生用解除コード") || "").trim())) === CONFIG.TEACHER_CODE_HASH){
@@ -517,9 +567,10 @@ function saveState(){
   if (!s || Date.now() - s.savedAt > 3 * 3600000) return;
   FIELDS.forEach((id, i) => $(id).value = s.who[i]);
   $("start").style.display = "none";
-  if (s.finished){ finished = true; $("done").style.display = "flex"; return; }
+  if (s.finished){ finished = true; showLog(); $("done").style.display = "flex"; return; }
   startMs = s.startMs; endMs = s.endMs; FORM = s.form; started = true;
   lockReason = s.reason || "再読み込み・開き直し";
+  if (!s.reason) addLog(lockReason, new Date().toLocaleString("ja-JP"));
   saveState();
   $("who").textContent = getName();
   $("lockMsg").textContent = `${getName()} / ${new Date().toLocaleString("ja-JP")} / ${lockReason}`;
