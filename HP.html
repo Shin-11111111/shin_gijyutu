@@ -30,7 +30,6 @@
                 }
             }
         }
-        
     </script>
     <script>
         const APP_CONFIG = {
@@ -42,20 +41,16 @@
             }
         };
     </script>
-
     <!-- === ひらがなモード用ライブラリ === -->
     <script src="https://cdn.jsdelivr.net/npm/kuromoji@0.1.2/build/kuromoji.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/kuroshiro@1.2.0/dist/kuroshiro.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/kuroshiro-analyzer-kuromoji@1.1.0/dist/kuroshiro-analyzer-kuromoji.min.js"></script>
-
     <!-- === パソコン表示：目次を左に固定 === -->
     <style>
         #sidebar-title,
         #sidebar-prints-sub { display: none; }
-
         @media (min-width: 1024px) {
             body { padding-left: 17rem !important; }
-
             #first-toc {
                 position: fixed;
                 top: 0;
@@ -64,7 +59,7 @@
                 width: 15rem;
                 margin: 0;
                 overflow-y: auto;
-                background: #fff;
+                background: #e3f0ff;
                 border-width: 0 2px 0 0;
                 border-radius: 0;
                 transform: none !important;
@@ -96,7 +91,6 @@
                 border-radius: 0.375rem;
             }
             #sidebar-prints-sub a:hover { background: #d1e7ff; }
-
             #sidebar-buttons {
                 display: flex;
                 flex-direction: column;
@@ -105,12 +99,9 @@
                 padding-top: 1rem;
                 border-top: 2px solid #3498db;
             }
-
             main div:has(> h2.bg-content) { display: none; }
             #link-list { margin-top: 0; }
-
             #second-toc { display: none; }
-
             h2[id], #materials, #biology, #energy, #info, #teacher-only-links {
                 scroll-margin-top: 1rem;
             }
@@ -118,10 +109,8 @@
     </style>
 </head>
 <body class="font-sans bg-gray-50 text-gray-800 p-4 md:p-8 min-h-screen">
-
     <div id="message-container" class="fixed top-4 left-1/2 transform -translate-x-1/2 z-50 text-center space-y-2">
     </div>
-
     <main class="max-w-4xl mx-auto">
         <h1 id="top" class="text-3xl md:text-4xl font-extrabold text-dark-heading border-b-4 border-primary pb-3 mb-6 flex items-center justify-between">
             久保田の技術部屋
@@ -138,7 +127,6 @@
                 技術科小テスト
             </a>
         </div>
-
         <!-- ==================== お知らせ ==================== -->
         <div class="border-2 border-blue-500 bg-blue-50 p-4 mb-6 rounded-lg text-blue-700 shadow-md relative">
             <div class="flex justify-between items-start">
@@ -149,7 +137,6 @@
                 よいお年を！
             </p>
         </div>
-
         <!-- ==================== Google検索バー ==================== -->
         <div class="mb-6">
             <form action="https://www.google.com/search" method="get" target="_blank" class="flex gap-2">
@@ -167,7 +154,6 @@
                 </button>
             </form>
         </div>
-        
         <!-- 目次を作成するときは、h2にidを追加し、idに飛ぶようにする-->
         <div class="flex items-center gap-3 mb-4">
             <h2 class="bg-content text-white p-3 rounded-lg font-bold text-xl flex-1">
@@ -218,13 +204,11 @@
             </div>
             <div id="sidebar-buttons"></div>
         </div>
-
         <div class="mb-6 grid grid-cols-2 gap-3 md:grid-cols-4">
             <a href="#top" class="fixed bottom-5 right-5 table-of-contents-button bg-content hover:bg-content-h text-white font-bold py-2 px-3 md:py-4 md:px-6 md:text-lg rounded-lg shadow-xl transition duration-300 text-sm whitespace-nowrap text-center z-50">
                 Topに戻る
             </a>
         </div>
-
         <!-- ==================== ★ 教員専用リンクセクション（初期非表示） ★ ==================== -->
         <div id="teacher-only-links" class="hidden scroll-mt-32">
             <h2 class="bg-teacher text-white p-3 mb-4 rounded-lg font-bold text-xl">
@@ -241,6 +225,12 @@
                     <a href="https://shin-11111111.github.io/shin_gijyutu/management.html" target="_blank" class="text-blue-500 font-bold block">
                         提出物バーコード管理
                         <span class="text-sm text-gray-500 block mt-1">管理表</span>
+                    </a>
+                </li>
+                <li class="bg-white p-4 rounded-lg shadow-sm hover:shadow-md transition duration-200 transform hover:-translate-y-0.5">
+                    <a href="https://shin-11111111.github.io/shin_gijyutu/room_reservation.html" target="_blank" class="text-blue-500 font-bold block">
+                        教室管理
+                        <span class="text-sm text-gray-500 block mt-1">Google GAS使用</span>
                     </a>
                 </li>
                 <li class="bg-white p-4 rounded-lg shadow-sm hover:shadow-md transition duration-200 transform hover:-translate-y-0.5">
@@ -385,14 +375,11 @@
                 </a>
             </li>
         </ul>
-
         <!-- ==================== 下線 ==================== -->
         <hr class="my-8 border-gray-300">
-
         <h2 id="tools" class="scroll-mt-40 text-2xl font-bold text-secondary border-l-4 border-secondary pl-3 mt-8 mb-4">
             便利ツール（久保田手作りプログラム）
         </h2>
-
         <p class="text-blue-500 text-xl font-bold mb-2 mt-2">タイピングサイト</p>
         <ul class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <li class="group bg-slate-900 p-5 text-center rounded-xl border-2 border-slate-700
@@ -525,9 +512,7 @@
                 </a>
             </li>
         </ul>
-
         <hr class="my-8 border-gray-300">
-        
         <h2 id="classes" class="scroll-mt-40 text-2xl font-bold text-secondary border-l-4 border-secondary pl-3 mt-8 mb-4">
             授業で使用するサイト
         </h2>
@@ -562,7 +547,6 @@
                 </a>
             </li>
         </ul>
-
         <h3 class="scroll-mt-20 cursor-pointer flex items-center justify-between text-xl font-bold text-third border-2 border-third/30 bg-white p-4 rounded-xl hover:bg-third/10 hover:shadow-md transition duration-200 mt-6 mb-3" 
             onclick="toggleSection('biology-website-content')">
             生物育成
@@ -582,7 +566,6 @@
                 </a>
             </li>
         </ul>
-
         <h3 class="scroll-mt-20 cursor-pointer flex items-center justify-between text-xl font-bold text-third border-2 border-third/30 bg-white p-4 rounded-xl hover:bg-third/10 hover:shadow-md transition duration-200 mt-6 mb-3" 
             onclick="toggleSection('energy-website-content')">
             エネルギー変換
@@ -644,7 +627,6 @@
                 </a>
             </li>
         </ul>
-            
         <h3 class="scroll-mt-20 cursor-pointer flex items-center justify-between text-xl font-bold text-third border-2 border-third/30 bg-white p-4 rounded-xl hover:bg-third/10 hover:shadow-md transition duration-200 mt-6 mb-3" 
             onclick="toggleSection('information-website-content')">
             情報
@@ -718,9 +700,7 @@
                 </a>
             </li>
         </ul>
-
         <hr class="my-8 border-gray-300">
-        
         <h2 id="vacation" class="scroll-mt-40 text-2xl font-bold text-secondary border-l-4 border-secondary pl-3 mt-8 mb-4">
             長期休暇課題
         </h2>
@@ -767,13 +747,10 @@
                 </a>
             </li>
         </ul>
-
         <hr class="my-8 border-gray-300">
-
         <h2 id="exam" class="scroll-mt-40 text-2xl font-bold text-secondary border-l-4 border-secondary pl-3 mt-8 mb-4">
             定期考査
         </h2>
-        
         <div class="p-4 bg-white rounded-lg shadow-md mb-6 overflow-x-auto">
             <h3 class="text-xl font-bold text-green-500 border-l-4 border-green-500 pl-3 mb-3">
                 第5回定期考査（学年末考査）範囲
@@ -810,7 +787,6 @@
                 </tbody>
             </table>
         </div>
-
         <ul class="space-y-3">
             <li class="bg-white p-4 rounded-lg shadow-sm hover:shadow-md transition duration-200 transform hover:-translate-y-0.5">
                 <a href="https://shin-11111111.github.io/shin_gijyutu/test/1.pdf" target="_blank" class="text-green-800 font-bold block text-lg">
@@ -831,11 +807,9 @@
                 </a>
             </li>
         </ul>
-
         <h3 class="text-xl font-bold text-green-500 border-l-4 border-green-500 pl-3 mt-6 mb-3">
             テスト対策プリント（解答）
         </h3>
-
         <h3 class="scroll-mt-20 cursor-pointer flex items-center justify-between text-xl font-bold text-green-500 border-2 border-green-500/30 bg-white p-4 rounded-xl hover:bg-green-100 hover:shadow-md transition duration-200 mt-6 mb-3" 
             onclick="toggleSection('second-test-content')">
             第2回定期考査（1学期期末考査）
@@ -861,7 +835,6 @@
                 </a>
             </li>
         </ul>
-
         <h3 class="scroll-mt-20 cursor-pointer flex items-center justify-between text-xl font-bold text-green-500 border-2 border-green-500/30 bg-white p-4 rounded-xl hover:bg-green-100 hover:shadow-md transition duration-200 mt-6 mb-3" 
             onclick="toggleSection('fourth-test-content')">
             第4回定期考査（2学期期末考査）
@@ -911,7 +884,6 @@
                 </a>
             </li>
         </ul>
-        
         <h3 class="scroll-mt-20 cursor-pointer flex items-center justify-between text-xl font-bold text-green-500 border-2 border-green-500/30 bg-white p-4 rounded-xl hover:bg-green-100 hover:shadow-md transition duration-200 mt-6 mb-3" 
             onclick="toggleSection('fifth-test-content')">
             第5回定期考査（学年末考査）
@@ -925,19 +897,15 @@
                 </a>
             </li>
         </ul>
-
         <hr class="my-8 border-gray-300">
-
         <h2 id="skill" class="scroll-mt-40 text-2xl font-bold text-secondary border-l-4 border-secondary pl-3 mt-8 mb-4">
             技能の評価規準
         </h2>
-
         <div class="border-2 border-purple-500 bg-purple-50 p-4 mb-6 rounded-lg text-purple-700 text-center shadow-md">
             <p>
                 これを規準に評価を行います。確認しながら実技に取り組みましょう。
             </p>
         </div>
-
         <h3 class="scroll-mt-20 cursor-pointer flex items-center justify-between text-xl font-bold text-purple-500 border-2 border-purple-500/30 bg-white p-4 rounded-xl hover:bg-purple-100 hover:shadow-md transition duration-200 mt-6 mb-3" 
             onclick="toggleSection('all-content')">
             共通
@@ -957,13 +925,11 @@
                 </a>
             </li>
         </ul>
-        
         <h3 class="scroll-mt-20 cursor-pointer flex items-center justify-between text-xl font-bold text-purple-500 border-2 border-purple-500/30 bg-white p-4 rounded-xl hover:bg-purple-100 hover:shadow-md transition duration-200 mt-6 mb-3" 
             onclick="toggleSection('first-content')">
             1年生
             <span id="first-content-icon" class="bg-purple-100 text-purple-500 w-8 h-8 flex items-center justify-center rounded-full text-sm">▼</span>
         </h3>
-
         <ul id="first-content" class="hidden space-y-3 mt-3">
             <li class="bg-white p-4 rounded-lg shadow-sm hover:shadow-md transition duration-200 transform hover:-translate-y-0.5">
                 <a href="https://shin-11111111.github.io/shin_gijyutu/skills/plastic.pdf" target="_blank" class="text-purple-600 font-bold block text-lg">
@@ -990,7 +956,6 @@
                 </a>
             </li>
         </ul>
-
         <h3 class="scroll-mt-20 cursor-pointer flex items-center justify-between text-xl font-bold text-purple-500 border-2 border-purple-500/30 bg-white p-4 rounded-xl hover:bg-purple-100 hover:shadow-md transition duration-200 mt-6 mb-3" 
             onclick="toggleSection('second-content')">
             2年生
@@ -1040,7 +1005,6 @@
                 </a>
             </li>
         </ul>
-
         <h3 class="scroll-mt-20 cursor-pointer flex items-center justify-between text-xl font-bold text-purple-500 border-2 border-purple-500/30 bg-white p-4 rounded-xl hover:bg-purple-100 hover:shadow-md transition duration-200 mt-6 mb-3" 
             onclick="toggleSection('third-content')">
             3年生
@@ -1090,20 +1054,16 @@
                 </a>
             </li>
         </ul>
-
         <hr class="my-8 border-gray-300">
-
         <h2 id="prints" class="scroll-mt-40 text-2xl font-bold text-secondary border-l-4 border-secondary pl-3 mt-8 mb-4">
             授業プリント
         </h2>
-
         <div class="border-2 border-blue-500 bg-blue-50 p-4 mb-6 rounded-lg text-blue-700 text-center shadow-md">
             <p>
                 定期考査毎にファイルを回収します。休んでいた場合など、プリントをすべて埋めておきましょう。<br/>
                 <span class="font-bold text-blue-600">考えてわかるところは空欄のままにしています。</span>考えて埋めよう！
             </p>
         </div>
-
         <div id="second-toc" class="sticky top-0 z-30 bg-gray-50/95 border-2 border-blue-500 rounded-xl p-4 mb-6 shadow-lg backdrop-blur-sm">
             <div class="grid grid-cols-2 gap-3 md:grid-cols-4">
                 <a href="#materials" onclick="openAndScroll('materials-content', 'materials')" class="table-of-contents-button bg-content hover:bg-content-h text-white font-bold py-2 px-3 rounded-lg shadow-xl transition duration-300 text-sm whitespace-nowrap text-center">
@@ -1146,14 +1106,12 @@
                 </a>
             </li>
         </ul>
-
         <h3 id="materials" 
             class="scroll-mt-20 cursor-pointer flex items-center justify-between text-xl font-bold text-third border-2 border-third/30 bg-white p-4 rounded-xl hover:bg-blue-50 hover:shadow-md transition duration-200 mt-6 mb-3" 
             onclick="toggleSection('materials-content')">
             材料と加工
             <span id="materials-content-icon" class="bg-blue-100 text-blue-500 w-8 h-8 flex items-center justify-center rounded-full text-sm">▼</span>
         </h3>
-
         <ul id="materials-content" class="hidden space-y-3 mt-3">
             <li class="bg-white p-4 rounded-lg shadow-sm hover:shadow-md transition duration-200 transform hover:-translate-y-0.5">
                 <a href="https://shin-11111111.github.io/shin_gijyutu/materials/1.pdf" target="_blank" class="text-blue-600 font-bold block text-lg">
@@ -1252,14 +1210,12 @@
                 </a>
             </li>
         </ul>
-
         <h3 id="biology"
             class="scroll-mt-20 cursor-pointer flex items-center justify-between text-xl font-bold text-third border-2 border-third/30 bg-white p-4 rounded-xl hover:bg-blue-50 hover:shadow-md transition duration-200 mt-6 mb-3" 
             onclick="toggleSection('biology-content')">
             生物育成
             <span id="biology-content-icon" class="bg-blue-100 text-blue-500 w-8 h-8 flex items-center justify-center rounded-full text-sm">▼</span>
         </h3>
-
         <ul id="biology-content" class="hidden space-y-3 mt-3">
             <li class="bg-white p-4 rounded-lg shadow-sm hover:shadow-md transition duration-200 transform hover:-translate-y-0.5">
                 <a href="https://shin-11111111.github.io/shin_gijyutu/biology/plan.pdf" target="_blank" class="text-blue-600 font-bold block text-lg">
@@ -1316,14 +1272,12 @@
                 </a>
             </li>
         </ul>
-
         <h3 id="energy"
             class="scroll-mt-20 cursor-pointer flex items-center justify-between text-xl font-bold text-third border-2 border-third/30 bg-white p-4 rounded-xl hover:bg-blue-50 hover:shadow-md transition duration-200 mt-6 mb-3"
             onclick="toggleSection('energy-content')">
             エネルギー変換
             <span id="energy-content-icon" class="bg-blue-100 text-blue-500 w-8 h-8 flex items-center justify-center rounded-full text-sm">▼</span>
         </h3>
-
         <ul id="energy-content" class="hidden space-y-3 mt-3">
             <li class="bg-white p-4 rounded-lg shadow-sm hover:shadow-md transition duration-200 transform hover:-translate-y-0.5">
                 <a href="https://shin-11111111.github.io/shin_gijyutu/energy/1.pdf" target="_blank" class="text-blue-600 font-bold block text-lg">
@@ -1398,14 +1352,12 @@
                 </a>
             </li>
         </ul>
-
         <h3 id="info"
             class="scroll-mt-20 cursor-pointer flex items-center justify-between text-xl font-bold text-third border-2 border-third/30 bg-white p-4 rounded-xl hover:bg-blue-50 hover:shadow-md transition duration-200 mt-6 mb-3"
             onclick="toggleSection('info-content')">
             情報
             <span id="info-content-icon" class="bg-blue-100 text-blue-500 w-8 h-8 flex items-center justify-center rounded-full text-sm">▼</span>
         </h3>
-
         <ul id="info-content" class="hidden space-y-3 mt-3">
             <li class="bg-white p-4 rounded-lg shadow-sm hover:shadow-md transition duration-200 transform hover:-translate-y-0.5">
                 <a href="https://shin-11111111.github.io/shin_gijyutu/info/1.pdf" target="_blank" class="text-blue-600 font-bold block text-lg">
@@ -1522,7 +1474,6 @@
                 </a>
             </li>
         </ul>
-        
         <footer class="mt-12 pt-4 border-t border-gray-300">
             <p class="text-xs text-gray-500 mb-2">
                 【免責事項】<br/>
@@ -1531,7 +1482,6 @@
             <p class="text-gray-500 text-center"><small>&copy; 2025 久保田 / 授業用サイト・資料集</small></p>
         </footer>
     </main>
-
     <div id="hash-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
         <div class="bg-white p-6 rounded-lg shadow-2xl w-11/12 max-w-lg">
             <h3 class="text-xl font-bold mb-2 text-dark-heading">パスワード生成ツール</h3>
@@ -1558,7 +1508,6 @@
             </div>
         </div>
     </div>
-
     <div id="password-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-40 hidden">
         <div class="bg-white p-6 rounded-lg shadow-2xl w-11/12 max-w-md">
             <h3 class="text-xl font-bold mb-4 text-dark-heading">教員モード認証</h3>
@@ -1577,7 +1526,6 @@
             </div>
         </div>
     </div>
-
     <script>
         const teacherButton = document.getElementById('teacher-mode-button');
         const teacherLinks = document.getElementById('teacher-only-links');
@@ -1585,16 +1533,13 @@
         const passwordInput = document.getElementById('password-input');
         const submitButton = document.getElementById('submit-password-button');
         const cancelButton = document.getElementById('cancel-button');
-
         function alert_message(message, type) {
             let container = document.getElementById('message-container');
             const box = document.createElement('div');
             let bgColor = APP_CONFIG.colors[type] || APP_CONFIG.colors.error;
-            
             box.className = `p-3 rounded-lg text-white shadow-lg transition-opacity duration-500 ${bgColor}`;
             box.textContent = message;
             container.appendChild(box);
-
             setTimeout(() => {
                 box.style.opacity = '0';
                 box.addEventListener('transitionend', () => {
@@ -1604,26 +1549,21 @@
                 });
             }, 4000);
         }
-
         teacherButton.addEventListener('click', function() {
             passwordModal.classList.remove('hidden');
             passwordInput.value = '';
             passwordInput.focus();
         });
-
         cancelButton.addEventListener('click', function() {
             passwordModal.classList.add('hidden');
         });
-        
         submitButton.addEventListener('click', authenticate);
-
         passwordInput.addEventListener('keydown', function(event) {
             if (event.key === 'Enter') {
                 event.preventDefault();
                 authenticate();
             }
         });
-
         async function sha256Hex(text) {
             if (!window.crypto || !crypto.subtle) {
                 throw new Error('このブラウザ/環境ではハッシュ化できません（https または localhost で開いてください）');
@@ -1634,7 +1574,6 @@
                 .map(b => b.toString(16).padStart(2, '0'))
                 .join('');
         }
-
         async function authenticate() {
             const password = passwordInput.value.trim();
             let inputHash = '';
@@ -1660,7 +1599,6 @@
         const hashModal = document.getElementById('hash-modal');
         const hashSourceInput = document.getElementById('hash-source-input');
         const hashResult = document.getElementById('hash-result');
-
         function checkHashMode() {
             if (location.hash === '#hash') {
                 hashModal.classList.remove('hidden');
@@ -1671,14 +1609,12 @@
                 hashModal.classList.add('hidden');
             }
         }
-
         async function generateHash() {
             const text = hashSourceInput.value.trim();
             if (!text) { alert_message("パスワードを入力してください。", "error"); return; }
             try { hashResult.value = await sha256Hex(text); }
             catch (e) { alert_message(e.message, "error"); }
         }
-
         document.getElementById('hash-generate-button').addEventListener('click', generateHash);
         hashSourceInput.addEventListener('keydown', e => {
             if (e.key === 'Enter') { e.preventDefault(); generateHash(); }
@@ -1697,27 +1633,21 @@
             hashModal.classList.add('hidden');
             history.replaceState(null, '', location.pathname + location.search);
         });
-
         window.addEventListener('hashchange', checkHashMode);
         checkHashMode();
-        
         window.addEventListener('scroll', function() {
             const firstToc = document.getElementById('first-toc');
             const secondToc = document.getElementById('second-toc');
-            
             if (!firstToc || !secondToc) return;
-
             const secondRect = secondToc.getBoundingClientRect();
             const firstHeight = firstToc.offsetHeight;
             const offset = secondRect.top - firstHeight - 20;
-
             if (offset < 0) {
                 firstToc.style.transform = `translateY(${offset}px)`;
             } else {
                 firstToc.style.transform = `translateY(0px)`;
             }
         });
-
         function smoothScroll(event) {
             const target = event.currentTarget;
             if (target.hash !== "" && target.getAttribute('href').startsWith('#')) {
@@ -1726,7 +1656,6 @@
                 document.querySelector(hash).scrollIntoView({ behavior: 'smooth' });
             }
         }
-
         function toggleSection(sectionId) {
             const content = document.getElementById(sectionId);
             const icon = document.getElementById(sectionId + '-icon');
@@ -1739,7 +1668,6 @@
                 if (icon) icon.textContent = '▼';
             }
         }
-
         function openAndScroll(contentId, anchorId) {
             const content = document.getElementById(contentId);
             if (content) {
@@ -1747,18 +1675,15 @@
                 const icon = document.getElementById(contentId + '-icon');
                 if (icon) icon.textContent = '▲';
             }
-
             setTimeout(() => {
                 document.getElementById(anchorId).scrollIntoView({ behavior: 'smooth' });
             }, 100);
         }
-
         document.querySelectorAll('a[href^="#"]').forEach(anchor => {
             if (anchor.id !== 'teacher-mode-button') {
                  anchor.addEventListener('click', smoothScroll);
             }
         });
-
         const noticePara = document.querySelector('p[data-updated]');
         const noticeDisplay = document.getElementById('notice-updated-at');
         if (noticePara && noticeDisplay) {
@@ -1767,7 +1692,6 @@
             const formatted = `${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日 更新`;
             noticeDisplay.textContent = formatted;
         }
-
         const searchInput = document.getElementById('google-search-input');
         const clearBtn = document.getElementById('clear-search');
         searchInput.addEventListener('input', () => {
@@ -1778,21 +1702,15 @@
             clearBtn.classList.add('hidden');
             searchInput.focus();
         });
-
         // ==================== ひらがなモード ====================
-        // 変換対象に含めたくない要素には data-no-hiragana 属性を付ければ除外できる。例: <p data-no-hiragana>この文章は変換しない</p>
-
+        // 変換対象に含めたくない要素には data-no-hiragana 属性を付ける。<p data-no-hiragana>この文章は変換しない</p>
         const hiraganaButton = document.getElementById('hiragana-mode-button');
         let kuroshiroInstance = null;
         let isHiraganaOn = false;
         let isConverting = false;
         const hiraganaOriginalTextMap = new Map();
-
-        // 変換対象から除外する要素(script/style/入力欄/通知/パスワード欄など)
-        const HIRAGANA_EXCLUDE_SELECTOR =
-            'script, style, input, textarea, #message-container, #password-modal, [data-no-hiragana]';
-
-        // ==== 読み間違いの手動修正辞書 ====
+        const HIRAGANA_EXCLUDE_SELECTOR = 'script, style, input, textarea, #message-container, #password-modal, [data-no-hiragana]';
+        // ==================== 読み間違いの手動修正辞書 ====================
         const HIRAGANA_OVERRIDES = {
             "久保田": "くぼた",
             "技術部屋": "ぎじゅつべや",
@@ -1802,7 +1720,6 @@
         };
         const HIRAGANA_OVERRIDE_KEYS = Object.keys(HIRAGANA_OVERRIDES)
             .sort((a, b) => b.length - a.length);
-
         function applyHiraganaOverrides(text) {
             let result = text;
             for (const kanji of HIRAGANA_OVERRIDE_KEYS) {
@@ -1810,17 +1727,8 @@
             }
             return result;
         }
-
         const KuroshiroCtor = (typeof Kuroshiro !== 'undefined' && Kuroshiro.default) ? Kuroshiro.default : Kuroshiro;
         const KuromojiAnalyzerCtor = (typeof KuromojiAnalyzer !== 'undefined' && KuromojiAnalyzer.default) ? KuromojiAnalyzer.default : KuromojiAnalyzer;
-
-        // kuromoji.js の既知のバグ対策:
-        // dictPath に絶対URL(https://...)を渡すと、内部の path.join() が
-        // "//" を "/" に正規化してしまい、"https:/cdn.jsdelivr.net/..." という
-        // 壊れたURLになる。ブラウザはこれを自サイトからの相対パスと解釈し、
-        // "https://(自分のサイト)/cdn.jsdelivr.net/..." という存在しないURLに
-        // アクセスして404になる(参考: https://github.com/takuyaa/kuromoji.js/issues/37)。
-        // ここでXMLHttpRequestのURLを事前に補正して回避する。
         if (!window.__kuromojiUrlPatchApplied) {
             window.__kuromojiUrlPatchApplied = true;
             const OriginalXhrOpen = XMLHttpRequest.prototype.open;
@@ -1831,7 +1739,6 @@
                 return OriginalXhrOpen.call(this, method, url, ...rest);
             };
         }
-
         async function getKuroshiro() {
             if (kuroshiroInstance) return kuroshiroInstance;
             kuroshiroInstance = new KuroshiroCtor();
@@ -1840,7 +1747,6 @@
             }));
             return kuroshiroInstance;
         }
-
         function collectHiraganaTextNodes() {
             const main = document.querySelector('main');
             const walker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT, {
@@ -1857,7 +1763,6 @@
             while ((current = walker.nextNode())) nodes.push(current);
             return nodes;
         }
-
         async function turnHiraganaOn() {
             isConverting = true;
             hiraganaButton.disabled = true;
@@ -1884,7 +1789,6 @@
                 hiraganaButton.disabled = false;
             }
         }
-
         function turnHiraganaOff() {
             hiraganaOriginalTextMap.forEach((original, node) => {
                 node.textContent = original;
@@ -1892,7 +1796,6 @@
             isHiraganaOn = false;
             hiraganaButton.textContent = 'ひらがな: OFF';
         }
-
         hiraganaButton.addEventListener('click', function () {
             if (isConverting) return;
             if (isHiraganaOn) {
@@ -1901,16 +1804,13 @@
                 turnHiraganaOn();
             }
         });
-
         const pcScreen = window.matchMedia('(min-width: 1024px)');
         const sidebarButtons = document.getElementById('sidebar-buttons');
         const originalButtonRow = hiraganaButton.parentElement;
-
         function placeModeButtons() {
             const destination = pcScreen.matches ? sidebarButtons : originalButtonRow;
             destination.append(hiraganaButton, teacherButton);
         }
-
         pcScreen.addEventListener('change', placeModeButtons);
         placeModeButtons();
     </script>
