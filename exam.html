@@ -139,10 +139,12 @@ button#go{margin-top:clamp(8px,1.8vh,14px);padding:clamp(9px,1.8vh,12px);min-hei
     <h2>先生用:ハッシュ作成</h2>
     <label for="tIn">パスワードを入力</label>
     <input id="tIn" type="text" autocomplete="off" placeholder="8文字以上の英数字を推奨">
-    <label for="tUrl">FormsのURL（暗号化するときだけ入力）</label>
-    <input id="tUrl" type="text" autocomplete="off">
     <button id="tBtn" type="button">ハッシュを作る</button>
     <code id="tOut"></code>
+    <label for="tUrl">FormsのURL（暗号化には上のパスワード欄に開始パスワードも必要）</label>
+    <input id="tUrl" type="text" autocomplete="off">
+    <button id="uBtn" type="button">URLを暗号化する</button>
+    <code id="uOut"></code>
     <p class="note">出てきた値を CONFIG の START_PASSWORD_HASH または TEACHER_CODE_HASH に貼り付けます。</p>
   </div>
 </div>
@@ -183,7 +185,7 @@ button#go{margin-top:clamp(8px,1.8vh,14px);padding:clamp(9px,1.8vh,12px);min-hei
 const CONFIG = {
   // Microsoft Forms または Google Forms のURL(httpsで始まる正式なURL)
   FORM_URL: "",
-  FORM_URL_ENC: "",  // #hash の画面で作った値を貼る
+  FORM_URL_ENC: "Iu45ST//dHKbBF2aHnU2zX5bEYXg0E6nS0iZUxxzWAO2pOUw21FyQ6JrmxF9IzqVJcN5nr3nIaEN9a3EmepeMIPwoP5MGAJj4f3235lK9uAL41ymaKzSCyf9zlmNnZ8mehhmG1wKLtDKbYJ5288RUerkq2IcrtHDbnTqRfgmp4XfBI6aPeUKjw32sCZ3Mbmf8jGh+K+0WBDnpkel5dAlthm5XRpAaaFl9hJXPH0bZjTFkDANIA==",  // #hash の画面で作った値を貼る
 
   // 試験のタイトル
   TITLE: "技術科 小テスト",
@@ -193,7 +195,7 @@ const CONFIG = {
   // 受験者情報の下にパスワード欄が表示され、正しいパスワードを入力した時点でその生徒の試験がスタート(制限時間はその時点から数える)。
   START_TIME: "",
 
-  // パスワード開始モード用の「開始パスワード」のハッシュ値(SHA-256)。
+  // パスワード開始モード用の「開始パスワード」のハッシュ値。
   // 作り方:このHTMLのURLの末尾に #hash を付けて開き、パスワードを入力 → 出てきた値を貼る。
   START_PASSWORD_HASH: "417639a8b583809381d5e468fec0c7215c362f36bc03fa5d8b049a4d7dad8c14",
 
@@ -215,7 +217,7 @@ const CONFIG = {
     "📤 最後に必ず「送信」ボタンを押すこと。",
     "⏰ 制限時間後の猶予時間内に送信できなかった答案は提出されません。"
   ],
-  // 先生用の再開コードのハッシュ値(SHA-256)。空文字 "" なら再開不可。
+  // 先生用の再開コードのハッシュ値。空文字 "" なら再開不可。
   TEACHER_CODE_HASH: "01be30bb4a27765c37462e6bf2a0bf8b6c109f9be9d81e6fd56455db1a736a43"
 };
 /* ===================================================== */
@@ -263,9 +265,15 @@ if (location.hash === "#hash"){
   $("tBtn").onclick = async () => {
     if (!canHash){ $("tOut").textContent = "https のページで開いてください。"; return; }
     const v = $("tIn").value.trim();
+    $("tOut").textContent = v ? await sha256(v) : "パスワードを入力してください。";
+  };
+  $("uBtn").onclick = async () => {
+    if (!canHash){ $("uOut").textContent = "https のページで開いてください。"; return; }
+    const v = $("tIn").value.trim();
     const u = $("tUrl").value.trim();
-    $("tOut").textContent = !v ? "パスワードを入力してください。"
-    : "ハッシュ: " + await sha256(v) + (u ? " ／ FORM_URL_ENC: " + await encryptUrl(u, v) : "");
+    if (!v){ $("uOut").textContent = "上の欄に開始パスワードを入力してください。"; return; }
+    if (!normalize(u)){ $("uOut").textContent = "FormsのURLを正しく入力してください。"; return; }
+    $("uOut").textContent = await encryptUrl(u, v);
   };
 }
 function getName(){
