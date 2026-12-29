@@ -93,7 +93,10 @@ button#go{margin-top:clamp(8px,1.8vh,14px);padding:clamp(9px,1.8vh,12px);min-hei
 }
 #pwBox{display:none}
 #pwBox .pwhint{font-size:.8rem;opacity:.75;margin:2px 0 0}
-#tool{display:none}
+#tool{display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:20;
+  width:min(560px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow-y:auto;
+  box-shadow:0 0 0 100vmax rgba(0,0,0,.6)}
+#tool h2,#tool .note{display:block}
 #tool code{word-break:break-all;display:block;margin-top:8px;font-size:.8rem}
 .full{position:fixed;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:24px;flex-direction:column}
 #wait{background:var(--bg);z-index:5}
@@ -145,7 +148,8 @@ button#go{margin-top:clamp(8px,1.8vh,14px);padding:clamp(9px,1.8vh,12px);min-hei
     <input id="tUrl" type="text" autocomplete="off">
     <button id="uBtn" type="button">URLを暗号化する</button>
     <code id="uOut"></code>
-    <p class="note">出てきた値を CONFIG の START_PASSWORD_HASH または TEACHER_CODE_HASH に貼り付けます。</p>
+    <p class="note">出てきた値を CONFIG の START_PASSWORD_HASH、TEACHER_CODE_HASH、FORM_URL_ENC に貼り付けます。</p>
+    <button id="tClose" type="button">閉じる</button>
   </div>
 </div>
 <div class="full" id="wait">
@@ -260,8 +264,15 @@ $("noteBtn").onclick = () => {
   const p = $("notePanel");
   p.style.display = p.style.display === "block" ? "none" : "block";
 };
+window.addEventListener("hashchange", () => {
+  if (location.hash === "#hash" || location.hash === "#reset") location.reload();
+});
 if (location.hash === "#hash"){
   $("tool").style.display = "block";
+  $("tClose").onclick = () => {
+    history.replaceState(null, "", location.pathname + location.search);
+    $("tool").style.display = "none";
+  };
   $("tBtn").onclick = async () => {
     if (!canHash){ $("tOut").textContent = "https のページで開いてください。"; return; }
     const v = $("tIn").value.trim();
