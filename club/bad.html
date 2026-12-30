@@ -803,31 +803,31 @@
             });
         }
         document.addEventListener('DOMContentLoaded', initializeApp);
-        </script>
-<div id="progress"></div>
-<script>
-addEventListener('scroll',()=>{const m=document.documentElement.scrollHeight-innerHeight;
-  document.getElementById('progress').style.transform=`scaleX(${m?scrollY/m:0})`;},{passive:true});
-addEventListener('click',e=>{
-  if(!e.target.closest('button,#main-nav a')||!e.detail||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-  for(let i=0;i<8;i++){const p=document.createElement('span');p.className='burst';p.textContent='🏸';
-    p.style.cssText=`left:${e.clientX}px;top:${e.clientY}px;--x:${Math.cos(i*.785)*70}px;--y:${Math.sin(i*.785)*70}px`;
-    document.body.appendChild(p);setTimeout(()=>p.remove(),700);}
-});
-</script>
-<button id="totop" type="button">▲ 目次へ</button>
-<script>
-addEventListener('load',()=>{
-  const d='日月火水木金土'[new Date().getDay()];
-  document.querySelectorAll('#practice-schedule-container>*').forEach(c=>{if(c.firstElementChild.textContent.trim()[0]===d)c.classList.add('today')});
-});
-const top_=document.getElementById('totop');
-addEventListener('scroll',()=>top_.classList.toggle('show',scrollY>500),{passive:true});
-top_.addEventListener('click',()=>scrollTo({top:0,behavior:'smooth'}));
-document.querySelectorAll('#main-nav a').forEach(a=>a.addEventListener('click',()=>{
-  const t=document.querySelector(a.getAttribute('href'));
-  t.classList.remove('here');void t.offsetWidth;t.classList.add('here');
-}));
-</script>
+    </script>
+    <div id="progress"></div>
+    <script>
+        addEventListener('scroll',()=>{const m=document.documentElement.scrollHeight-innerHeight;
+            document.getElementById('progress').style.transform=`scaleX(${m?scrollY/m:0})`;},{passive:true});
+        addEventListener('click',e=>{
+            if(!e.target.closest('button,#main-nav a')||!e.detail||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+            for(let i=0;i<8;i++){const p=document.createElement('span');p.className='burst';p.textContent='🏸';
+                p.style.cssText=`left:${e.clientX}px;top:${e.clientY}px;--x:${Math.cos(i*.785)*70}px;--y:${Math.sin(i*.785)*70}px`;
+                document.body.appendChild(p);setTimeout(()=>p.remove(),700);}
+        });
+    </script>
+    <button id="totop" type="button">▲ 目次へ</button>
+    <script>
+        addEventListener('load',()=>{
+            const d='日月火水木金土'[new Date().getDay()];
+            document.querySelectorAll('#practice-schedule-container>*').forEach(c=>{if(c.firstElementChild.textContent.trim()[0]===d)c.classList.add('today')});
+        });
+        const top_=document.getElementById('totop');
+        addEventListener('scroll',()=>top_.classList.toggle('show',scrollY>500),{passive:true});
+        top_.addEventListener('click',()=>scrollTo({top:0,behavior:'smooth'}));
+        document.querySelectorAll('#main-nav a').forEach(a=>a.addEventListener('click',()=>{
+            const t=document.querySelector(a.getAttribute('href'));
+            t.classList.remove('here');void t.offsetWidth;t.classList.add('here');
+        }));
+    </script>
 </body>
 </html>
