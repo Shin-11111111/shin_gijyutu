@@ -196,10 +196,9 @@ button#go{margin-top:clamp(8px,1.8vh,14px);padding:clamp(9px,1.8vh,12px);min-hei
    ===================================================== */
 const CONFIG = {
   // Microsoft Forms または Google Forms のURL(httpsで始まる正式なURL)
-  // 一斉開始モードの場合はここにURLを貼る。パスワード開始モードの場合は空文字 "" にする。
   FORM_URL: "",
-  // パスワード開始モードの場合は、ここに暗号化されたURLを貼る。
-  FORM_URL_ENC: "Iu45ST//dHKbBF2aHnU2zX5bEYXg0E6nS0iZUxxzWAO2pOUw21FyQ6JrmxF9IzqVJcN5nr3nIaEN9a3EmepeMIPwoP5MGAJj4f3235lK9uAL41ymaKzSCyf9zlmNnZ8mehhmG1wKLtDKbYJ5288RUerkq2IcrtHDbnTqRfgmp4XfBI6aPeUKjw32sCZ3Mbmf8jGh+K+0WBDnpkel5dAlthm5XRpAaaFl9hJXPH0bZjTFkDANIA==",  // #hash の画面で作った値を貼る
+  // パスワード開始モードの場合は、ここに暗号化されたURLの値を貼る
+  FORM_URL_ENC: "T7qTBHCPb+B1DEaom5IYmqANwaYW7tcR3kb/8pWMAoMdec/Yd1s0QOg5JWDQwr77wVQt2bOPu/uLrzibrbDI4JLG+lSTnjnRL6n2pAU3xINcjYczRT5dUcmI04jK6oQchEfcUZkPc7gctQybgzGfNMWJNb/Hh3ZfbjIbQDfADXtCc6cebE0Mg0ztcv+W9jiU1+0Gjn9qBLkxm5cUL2YyuwDsak3VZ5ZEW+GdUygJuHNjgzUAQQ==",
 
   // 試験のタイトル
   TITLE: "技術科 小テスト",
@@ -207,7 +206,7 @@ const CONFIG = {
   // 一斉開始時刻(日本時間)。形式: "年-月-日T時:分:秒+09:00"例：START_TIME: "2027-01-12T10:00:00+09:00"
   // 空文字 "" にすると「パスワード開始モード」になる
   // 受験者情報の下にパスワード欄が表示され、正しいパスワードを入力した時点でその生徒の試験がスタート(制限時間はその時点から数える)。
-  START_TIME: "",
+  START_TIME: "2026-12-30T10:05:00+09:00",
 
   // パスワード開始モード用の「開始パスワード」のハッシュ値。
   // 作り方:このHTMLのURLの末尾に #hash を付けて開き、パスワードを入力 → 出てきた値を貼る。
