@@ -267,6 +267,28 @@
         @keyframes alert-shine{0%{left:-40%}60%,100%{left:130%}}
         @keyframes alert-shake{0%,40%,100%{rotate:0deg;scale:1}10%,30%{rotate:-15deg;scale:1.3}20%{rotate:15deg;scale:1.3}}
     </style>
+    <style id="liquid-glass">
+    :root{--glass:rgba(255,255,255,.45);--tint:rgba(29,78,216,.78);
+        --rim:inset 0 1px 1px #fff,inset 0 -1px 2px rgba(255,255,255,.6),0 8px 24px rgba(30,58,138,.16);
+        --blur:blur(14px) saturate(180%)}
+    body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+        background:radial-gradient(circle at 10% 15%,#93c5fd99,transparent 40%),radial-gradient(circle at 90% 35%,#67e8f977,transparent 40%),radial-gradient(circle at 30% 85%,#a5b4fc77,transparent 45%)}
+    #main-nav a,#pdfSelectorContainer button,#pdfDownloadLink,#totop,#alertBanner{
+        -webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid rgba(255,255,255,.7)}
+    #main-nav a{background:var(--glass);box-shadow:var(--rim);color:#1e3a8a}
+    #main-nav a:hover,#main-nav a:focus-visible{background:var(--tint);color:#fff}
+    #pdfSelectorContainer button{border-radius:999px;background:var(--glass);color:#1e3a8a;box-shadow:var(--rim)}
+    #pdfSelectorContainer button.active{background:var(--tint);color:#fff}
+    #pdfDownloadLink,#totop{border-radius:999px;background:var(--tint);color:#fff;box-shadow:inset 0 1px 1px #fff8,0 8px 24px #1e3a8a44}
+    #alertBanner{margin:.5rem;border-radius:999px;background-color:rgba(220,38,38,.82)}
+    main section{background:rgba(255,255,255,.88);border-color:#fff;border-radius:1.75rem}
+    #results .grid>div,#practice-schedule-container>*,#pdfViewerContainer{border-radius:1.1rem}
+    #hero{border-radius:1.75rem}
+    @media (prefers-reduced-transparency:reduce),(prefers-contrast:more){
+        #main-nav a,#pdfSelectorContainer button,main section{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none;border-color:#1d4ed8}
+        #main-nav a:hover,#pdfSelectorContainer button.active{background:#1d4ed8}
+    }
+    </style>
 </head>
 <body class="text-gray-800 bg-[#f7f9fb] dark:bg-gray-900 dark:text-gray-100 transition-colors duration-300">
     <div id="alertBannerContainer" class="sticky z-20 transition-all duration-300">
@@ -292,7 +314,7 @@
             <div class="line"></div><div class="net"></div>
             <div class="racket l"></div><div class="racket r"></div>
             <div class="fly" aria-hidden="true"><svg viewBox="0 0 44 30" width="44" height="30"><path d="M28 9L2 1l6 7-6 7 6 7-6 7 26-8z" fill="#fff" stroke="#94a3b8"/><path d="M28 8a8 7 0 010 14z" fill="#fde047"/></svg></div>
-            <p>ブックマークに登録すれば、いつでも予定表を確認できます。ぜひご活用ください！</p>
+            <p>ブックマークに登録して御利用ください！</p>
         </div>
         <nav id="main-nav" aria-label="目次">
             <a href="#announcement" style="--i:0"><span aria-hidden="true">📢</span>お知らせ</a>
@@ -308,7 +330,7 @@
                 お知らせ
             </h2>
             <p class="text-gray-700">
-                <span class="font-bold text-blue-600">今年もやります！【体力向上委員会】11/29～開始です！</span>
+                <span class="font-bold text-blue-600">体力向上委員会</span>始まっています。<br/>今年もありがとうございました。来年もどうぞよろしくお願いいたします。
             </p>
         </section>
         <section id="pdf-viewer" class="section-anchor mb-12 p-6 bg-white rounded-xl shadow-lg border border-blue-200">
