@@ -195,7 +195,7 @@ button#go{margin-top:clamp(8px,1.8vh,14px);padding:clamp(9px,1.8vh,12px);min-hei
    ★ 設定 ★
    ===================================================== */
 const CONFIG = {
-  // Microsoft Forms または Google Forms のURL(httpsで始まる正式なURL)
+  // Microsoft Forms または Google Forms のURL（暗号化を使用しない場合）
   FORM_URL: "",
   // パスワード開始モードの場合は、ここに暗号化されたURLの値を貼る
   FORM_URL_ENC: "T7qTBHCPb+B1DEaom5IYmqANwaYW7tcR3kb/8pWMAoMdec/Yd1s0QOg5JWDQwr77wVQt2bOPu/uLrzibrbDI4JLG+lSTnjnRL6n2pAU3xINcjYczRT5dUcmI04jK6oQchEfcUZkPc7gctQybgzGfNMWJNb/Hh3ZfbjIbQDfADXtCc6cebE0Mg0ztcv+W9jiU1+0Gjn9qBLkxm5cUL2YyuwDsak3VZ5ZEW+GdUygJuHNjgzUAQQ==",
@@ -206,7 +206,7 @@ const CONFIG = {
   // 一斉開始時刻(日本時間)。形式: "年-月-日T時:分:秒+09:00"例：START_TIME: "2027-01-12T10:00:00+09:00"
   // 空文字 "" にすると「パスワード開始モード」になる
   // 受験者情報の下にパスワード欄が表示され、正しいパスワードを入力した時点でその生徒の試験がスタート(制限時間はその時点から数える)。
-  START_TIME: "2026-12-30T10:05:00+09:00",
+  START_TIME: "",
 
   // パスワード開始モード用の「開始パスワード」のハッシュ値。
   // 作り方:このHTMLのURLの末尾に #hash を付けて開き、パスワードを入力 → 出てきた値を貼る。
@@ -233,7 +233,7 @@ const CONFIG = {
     "⏰ 制限時間後の猶予時間内に送信できなかった答案は提出されません。"
   ],
   // 先生用の再開コードのハッシュ値。空文字 "" なら再開不可。
-  TEACHER_CODE_HASH: "01be30bb4a27765c37462e6bf2a0bf8b6c109f9be9d81e6fd56455db1a736a43"
+  TEACHER_CODE_HASH: "1057a9604e04b274da5a4de0c8f4b4868d9b230989f8c8c6a28221143cc5a755"
 };
 /* ===================================================== */
 const $ = id => document.getElementById(id);
