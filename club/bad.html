@@ -25,25 +25,22 @@
         .event-row:hover {
             background-color: #fee2e2;
         }
-        .pdf-button.active {
+        .pdf-button.active,
+        .pdf-button.active:hover {
             background-color: #1e40af;
             color: white;
             box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
         }
-
-        /* スマホ用 */
         #pdfViewerContainer {
             height: 900px;
             padding-top: 0;
             position: relative;
         }
-        /* タブレット・PC用 */
         @media (min-width: 768px) {
             #pdfViewerContainer {
                 height: 1200px;
             }
         }
-        
         #pdfViewerContainer iframe {
             position: absolute;
             top: 0;
@@ -51,8 +48,6 @@
             width: 100%;
             height: 100%;
         }
-
-        /* PDF変更吹き出し */
         #pdfCalloutOverlay {
             position: absolute;
             top: 0;
@@ -62,7 +57,6 @@
             pointer-events: none;
             z-index: 10;
         }
-
         .pdf-callout {
             position: absolute;
             transform: translate(-50%, -50%);
@@ -70,35 +64,52 @@
             filter: drop-shadow(0 4px 6px rgba(0,0,0,0.25));
             animation: callout-pop 0.3s ease-out;
         }
-
         .pdf-callout-bubble {
             background-color: #dc2626;
             color: white;
             font-weight: 700;
-            font-size: 0.75rem;
+            font-size: 1.125rem;
             line-height: 1.3;
             padding: 0.4rem 0.7rem;
             border-radius: 0.25rem;
             white-space: nowrap;
             border: 2px solid white;
         }
-
         @media (min-width: 640px) {
             .pdf-callout-bubble {
-                font-size: 0.875rem;
+                font-size: 1.5rem;
                 padding: 0.5rem 0.9rem;
             }
         }
-
+        #pdfCalloutOverlay {
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            justify-content: flex-start;
+            gap: 8px;
+            padding: 8px;
+        }
+        .pdf-callout {
+            position: static;
+            transform: none;
+            animation: none;
+        }
+        .pdf-callout-bubble {
+            border-radius: 0;
+            white-space: normal;
+            text-align: center;
+            animation: callout-flash 1.4s ease-in-out infinite;
+        }
+        @keyframes callout-flash {
+            50% { background-color: #7f1d1d; border-color: #fde047; }
+        }
         @keyframes callout-pop {
             0% { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
             100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
         }
-
         .section-anchor {
-            scroll-margin-top: 110px;
+            scroll-margin-top: 16px;
         }
-
         .schedule-table th, .schedule-table td {
             padding: 0.75rem 0.5rem;
             font-size: 0.75rem;
@@ -110,7 +121,6 @@
                 font-size: 0.9375rem;
             }
         }
-
         .reveal {
             opacity: 0;
             transform: translateY(30px);
@@ -119,24 +129,20 @@
                 transform 1.0s cubic-bezier(0.215, 0.61, 0.355, 1);
             will-change: opacity, transform;
         }
-
         .reveal.active {
             opacity: 1;
             transform: translateY(0);
         }
-
         .col-name { min-width: 140px; }
         .col-date { min-width: 100px; }
         .col-content { min-width: 180px; }
         .col-place { min-width: 200px; }
-
         .scroll-hint {
             background-image: linear-gradient(to right, white, rgba(255,255,255,0));
             background-position: left center;
             background-repeat: no-repeat;
             background-size: 20px 100%;
         }
-
         .min-w-custom-sm {
             min-width: 120px;
         }
@@ -148,38 +154,121 @@
         }
 
         #alertBannerContainer {
-            top: 64px;
+            top: 0;
         }
+    </style>
+    <style id="motion">
+        #hero{position:relative;height:220px;overflow:hidden;border-radius:1.5rem;margin-bottom:.75rem;color:#fff;
+            background:linear-gradient(#0b1f5c,#1d4ed8 70%,#1e40af 70%);}
+        #hero .line{position:absolute;bottom:14%;left:5%;right:5%;height:3px;background:#fff9}
+        #hero .net{position:absolute;bottom:14%;left:50%;width:4px;height:30%;background:#fff}
+        #hero h1{position:relative;text-align:center;padding-top:1rem;font-weight:900;font-size:clamp(1.5rem,6vw,2.75rem)}
+        #hero h1 span{display:inline-block;animation:drop .7s cubic-bezier(.3,1.6,.5,1) backwards;animation-delay:calc(var(--i)*.08s)}
+        #hero p{position:absolute;bottom:.5rem;width:100%;text-align:center;font-size:.75rem;padding:0 .5rem}
+        .fly{position:absolute;width:44px;height:30px;margin-left:-22px;animation:flyx 1.8s linear infinite alternate,flyy .9s ease-out infinite alternate}
+        .fly svg{animation:turn 3.6s linear infinite}
+        .racket{position:absolute;bottom:22%;width:34px;height:46px;border:4px solid #fde047;border-radius:50%;transform-origin:50% 200%;animation:swing 3.6s infinite}
+        .racket:after{content:"";position:absolute;top:100%;left:11px;width:4px;height:42px;background:#fde047}
+        .racket.l{left:4%}.racket.r{right:4%;animation-name:swing-r;animation-delay:-1.8s}
+        @keyframes drop{from{opacity:0;transform:translateY(-80px) rotate(-25deg)}}
+        @keyframes flyx{from{left:11%}to{left:89%}}
+        @keyframes flyy{from{top:64%}to{top:40%}}
+        @keyframes turn{0%{transform:rotate(-30deg)}49.9%{transform:rotate(30deg)}50%{transform:rotate(210deg)}100%{transform:rotate(150deg)}}
+        @keyframes swing{0%{transform:rotate(30deg)}12%,85%{transform:rotate(-15deg)}100%{transform:rotate(30deg)}}
+        @keyframes swing-r{0%{transform:rotate(-30deg)}12%,85%{transform:rotate(15deg)}100%{transform:rotate(-30deg)}}
+        #progress{position:fixed;top:0;left:0;height:4px;width:100%;background:#2563eb;transform-origin:left;transform:scaleX(0);z-index:50}
+        #main-nav{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin-bottom:1.25rem}
+        @media(min-width:768px){#main-nav{grid-template-columns:repeat(6,1fr)}}
+        #main-nav a{display:flex;flex-direction:column;align-items:center;gap:.15rem;padding:.7rem .25rem;border-radius:1.5rem;background:#fff;border:2px solid #bfdbfe;color:#1d4ed8;font-weight:700;font-size:.85rem;white-space:nowrap;box-shadow:0 4px 10px #1d4ed822;transition:translate .2s,background .2s,color .2s;animation:toc .5s cubic-bezier(.3,1.6,.5,1) backwards;animation-delay:calc(.5s + var(--i)*.08s)}
+        #main-nav a span{font-size:1.5rem}
+        #main-nav a:hover,#main-nav a:focus-visible{translate:0 -5px;background:#2563eb;color:#fff}
+        @keyframes toc{from{opacity:0;scale:.4}}
+        main h2{position:relative}
+        main h2:after{content:"";position:absolute;left:0;bottom:-3px;height:4px;width:0;background:linear-gradient(90deg,#1e3a8a,#2563eb,#7dd3fc);transition:width 1.2s .4s}
+        section.active h2:after{width:100%}
+        #announcement p span{background:linear-gradient(100deg,#1d4ed8 40%,#38bdf8 50%,#1d4ed8 60%) 0/250% 100%;
+            -webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 3s linear infinite}
+        @keyframes shine{from{background-position:100% 0}to{background-position:-50% 0}}
+        #results .grid>div{position:relative;overflow:hidden}
+        #results.active .grid>div{animation:smash .7s cubic-bezier(.2,1.4,.4,1) backwards}
+        #results .grid>div:after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;transform:skewX(-20deg);
+            background:linear-gradient(90deg,transparent,#fffa,transparent);animation:sweep 4s infinite;pointer-events:none}
+        @keyframes smash{from{opacity:0;translate:0 -60px;rotate:-6deg;scale:1.15}}
+        @keyframes sweep{0%,60%{left:-60%}100%{left:140%}}
+        #weekly-practice.active #practice-schedule-container>*{animation:flip .6s backwards}
+        @keyframes flip{from{opacity:0;transform:perspective(600px) rotateX(-90deg)}}
+        #schedule.active tbody tr{animation:slide .5s backwards}
+        #checklist li{transition:translate .2s}
+        #checklist li:hover{translate:8px 0}
+        #checklist input:checked{animation:pop .4s}
+        @keyframes slide{from{opacity:0;translate:-40px 0}}
+        @keyframes pop{50%{scale:1.7;rotate:15deg}}
+        .pdf-button.active{animation:pop-s .4s}
+        #pdfDownloadLink:hover{animation:pop-s .4s}
+        @keyframes pop-s{50%{scale:1.08}}
+        .burst{position:fixed;pointer-events:none;z-index:60;font-size:18px;animation:burst .7s ease-out forwards}
+        @keyframes burst{to{translate:var(--x) var(--y);rotate:240deg;opacity:0}}
+        #results .grid>div:nth-child(2),#practice-schedule-container>:nth-child(2),#schedule tbody tr:nth-child(2){animation-delay:0.1s!important}
+        #results .grid>div:nth-child(3),#practice-schedule-container>:nth-child(3),#schedule tbody tr:nth-child(3){animation-delay:0.2s!important}
+        #results .grid>div:nth-child(4),#practice-schedule-container>:nth-child(4),#schedule tbody tr:nth-child(4){animation-delay:0.3s!important}
+        #results .grid>div:nth-child(5),#practice-schedule-container>:nth-child(5),#schedule tbody tr:nth-child(5){animation-delay:0.4s!important}
+        #results .grid>div:nth-child(6),#practice-schedule-container>:nth-child(6),#schedule tbody tr:nth-child(6){animation-delay:0.5s!important}
+        #results .grid>div:nth-child(7),#practice-schedule-container>:nth-child(7),#schedule tbody tr:nth-child(7){animation-delay:0.6s!important}
+        #results .grid>div:nth-child(8),#practice-schedule-container>:nth-child(8),#schedule tbody tr:nth-child(8){animation-delay:0.7s!important}
+        #results .grid>div:nth-child(9),#practice-schedule-container>:nth-child(9),#schedule tbody tr:nth-child(9){animation-delay:0.8s!important}
+        #results .grid>div:nth-child(10),#practice-schedule-container>:nth-child(10),#schedule tbody tr:nth-child(10){animation-delay:0.9s!important}
+        #results .grid>div:nth-child(11),#practice-schedule-container>:nth-child(11),#schedule tbody tr:nth-child(11){animation-delay:1.0s!important}
+        #results .grid>div:nth-child(12),#practice-schedule-container>:nth-child(12),#schedule tbody tr:nth-child(12){animation-delay:1.1s!important}
+        @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.fly{left:30%;top:45%}}
+    </style>
+    <style id="motion-more">
+        .racket.l,.racket.r{box-shadow:0 0 0 0 #7dd3fc}
+        .racket:before{content:"";position:absolute;inset:-4px;border-radius:50%;border:3px solid #bae6fd;opacity:0;animation:ripple 3.6s infinite;animation-delay:inherit}
+        @keyframes ripple{0%{opacity:1;scale:1}18%,100%{opacity:0;scale:2.2}}
+        #main-nav a span{display:inline-block;animation:hop 3s infinite;animation-delay:calc(var(--i)*.2s)}
+        #main-nav a:hover span{animation:spin .6s}
+        @keyframes hop{0%,20%,100%{translate:0 0}10%{translate:0 -8px}}
+        @keyframes spin{to{rotate:360deg}}
+        main section{position:relative}
+        main section:before{content:"";position:absolute;top:0;left:0;height:5px;width:35%;border-radius:9px;background:linear-gradient(90deg,transparent,#2563eb,#7dd3fc,transparent);animation:run 3.5s ease-in-out infinite alternate}
+        @keyframes run{to{left:65%}}
+        section.active h2{animation:bounce-in .8s .2s backwards}
+        @keyframes bounce-in{0%{opacity:0;translate:-60px 0}60%{opacity:1;translate:12px 0}}
+        #practice-schedule-container>*{transition:translate .2s,box-shadow .2s}
+        #practice-schedule-container>*:hover{translate:0 -6px;box-shadow:0 10px 20px #1d4ed844}
+        #schedule tbody tr{transition:translate .2s}
+        #schedule tbody tr:hover{translate:6px 0}
+        #results .grid>div{transition:box-shadow .3s, transform .3s}
+        #results.active .grid>div>p{animation:beat 2.4s 1.2s infinite}
+        @keyframes beat{0%,70%,100%{scale:1}80%{scale:1.06}90%{scale:.99}}
+        #pdfSelectorContainer button{animation:float 3s ease-in-out infinite}
+        #pdfSelectorContainer button:nth-child(even){animation-delay:-1.5s}
+        @keyframes float{50%{translate:0 -5px}}
+        footer{background:linear-gradient(90deg,#172554,#1d4ed8,#0369a1,#172554) 0/300% 100%!important;animation:flow 10s linear infinite}
+        @keyframes flow{to{background-position:150% 0}}
+        @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}    }
+    </style>
+    <style id="motion-readable">
+        #main-nav a span,#announcement p span,footer{animation:none}
+        #practice-schedule-container>.today{outline:3px solid #2563eb;outline-offset:-3px;animation:today 2s ease-in-out infinite!important}
+        @keyframes today{50%{box-shadow:0 0 0 7px #2563eb55}}
+        main section.here{animation:here 1.6s}
+        @keyframes here{15%,60%{box-shadow:0 0 0 6px #38bdf8}}
+        #schedule tbody td,#checklist li{transition:background-color .2s}
+        #schedule tbody tr:hover td,#checklist li:hover{background-color:#dbeafe}
+        #totop{position:fixed;right:1rem;bottom:1rem;z-index:40;padding:.7rem 1rem;border-radius:999px;background:#1d4ed8;color:#fff;font-weight:700;box-shadow:0 4px 12px #0004;opacity:0;visibility:hidden;translate:0 20px;transition:.3s}
+        #totop.show{opacity:1;visibility:visible;translate:0 0}
+        @media (prefers-reduced-motion:reduce){#practice-schedule-container>.today,main section.here{animation:none!important}}
+        #alertBanner{position:relative;overflow:hidden;animation:alert-glow 1.6s ease-in-out infinite}
+        #alertBanner:after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:30%;transform:skewX(-20deg);
+            background:linear-gradient(90deg,transparent,#fff6,transparent);animation:alert-shine 2.8s linear infinite;pointer-events:none}
+        #alertBanner svg.h-6{color:#fde047;animation:alert-shake 1.6s ease-in-out infinite}
+        @keyframes alert-glow{50%{background-color:#991b1b;box-shadow:0 0 22px 4px #ef4444}}
+        @keyframes alert-shine{0%{left:-40%}60%,100%{left:130%}}
+        @keyframes alert-shake{0%,40%,100%{rotate:0deg;scale:1}10%,30%{rotate:-15deg;scale:1.3}20%{rotate:15deg;scale:1.3}}
     </style>
 </head>
 <body class="text-gray-800 bg-[#f7f9fb] dark:bg-gray-900 dark:text-gray-100 transition-colors duration-300">
-    <header class="bg-blue-600 text-white shadow-lg sticky top-0 z-20">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
-            <div class="text-2xl font-extrabold tracking-tight">
-                男子バドミントン部
-            </div>
-            <div class="flex items-center">
-                <button id="darkModeToggle" class="p-2 rounded-full border border-white/30 hover:bg-blue-500 transition">
-                    <span class="dark:hidden">ライト</span>
-                    <span class="hidden dark:inline">ダーク</span>
-                </button>
-            </div>
-        </div>
-    </header>
-
-    <nav class="bg-white shadow-md sticky top-[64px] md:top-[64px] z-20 border-t border-gray-100" id="main-nav">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex flex-wrap justify-center gap-x-4 py-1">
-                <a href="#announcement" class="text-blue-600 hover:bg-blue-50 px-3 py-2 rounded-lg font-medium transition duration-150 whitespace-nowrap">お知らせ</a>
-                <a href="#pdf-viewer" class="text-blue-600 hover:bg-blue-50 px-3 py-2 rounded-lg font-medium transition duration-150 whitespace-nowrap">月間予定</a>
-                <a href="#weekly-practice" class="text-blue-600 hover:bg-blue-50 px-3 py-2 rounded-lg font-medium transition duration-150 whitespace-nowrap">週間予定</a>
-                <a href="#results" class="text-blue-600 hover:bg-blue-50 px-3 py-2 rounded-lg font-medium transition duration-150 whitespace-nowrap">大会結果</a>
-                <a href="#schedule" class="text-blue-600 hover:bg-blue-50 px-3 py-2 rounded-lg font-medium transition duration-150 whitespace-nowrap">大会予定</a>
-                <a href="#checklist" class="text-blue-600 hover:bg-blue-50 px-3 py-2 rounded-lg font-medium transition duration-150 whitespace-nowrap">大会持ち物</a>
-            </div>
-        </div>
-    </nav>
-    
     <div id="alertBannerContainer" class="sticky z-20 transition-all duration-300">
         <div id="alertBanner" class="bg-red-600 text-white p-3 shadow-xl transition-all duration-300 hidden">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between flex-nowrap min-h-[44px]">
@@ -197,13 +286,22 @@
             </div>
         </div>
     </div>
-
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-        <section class="section-anchor mb-4 p-6 bg-white rounded-xl shadow-lg border border-blue-200 text-center">
-            <p class="text-gray-700">
-                ブックマークに登録すれば、いつでも予定表を確認できます。ぜひご活用ください！
-            </p>
-        </section>
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 pb-10">
+        <div id="hero">
+            <h1 aria-label="男子バドミントン部"><span style="--i:0">男</span><span style="--i:1">子</span><span style="--i:2">バ</span><span style="--i:3">ド</span><span style="--i:4">ミ</span><span style="--i:5">ン</span><span style="--i:6">ト</span><span style="--i:7">ン</span><span style="--i:8">部</span></h1>
+            <div class="line"></div><div class="net"></div>
+            <div class="racket l"></div><div class="racket r"></div>
+            <div class="fly" aria-hidden="true"><svg viewBox="0 0 44 30" width="44" height="30"><path d="M28 9L2 1l6 7-6 7 6 7-6 7 26-8z" fill="#fff" stroke="#94a3b8"/><path d="M28 8a8 7 0 010 14z" fill="#fde047"/></svg></div>
+            <p>ブックマークに登録すれば、いつでも予定表を確認できます。ぜひご活用ください！</p>
+        </div>
+        <nav id="main-nav" aria-label="目次">
+            <a href="#announcement" style="--i:0"><span aria-hidden="true">📢</span>お知らせ</a>
+            <a href="#pdf-viewer" style="--i:1"><span aria-hidden="true">🗓️</span>月間予定</a>
+            <a href="#weekly-practice" style="--i:2"><span aria-hidden="true">🏸</span>週間予定</a>
+            <a href="#results" style="--i:3"><span aria-hidden="true">🏆</span>大会結果</a>
+            <a href="#schedule" style="--i:4"><span aria-hidden="true">📅</span>大会予定</a>
+            <a href="#checklist" style="--i:5"><span aria-hidden="true">🎒</span>大会持ち物</a>
+        </nav>
         <!-------------------- お知らせ -------------------->
         <section id="announcement" class="section-anchor mb-4 p-6 bg-white rounded-xl shadow-lg border border-blue-200">
             <h2 class="text-3xl font-bold text-blue-700 mb-4 border-b-2 border-blue-300 pb-2">
@@ -213,15 +311,12 @@
                 <span class="font-bold text-blue-600">今年もやります！【体力向上委員会】11/29～開始です！</span>
             </p>
         </section>
-
         <section id="pdf-viewer" class="section-anchor mb-12 p-6 bg-white rounded-xl shadow-lg border border-blue-200">
             <h2 class="text-3xl font-bold text-blue-700 mb-6 border-b-2 border-blue-300 pb-2">
                 月間予定表
             </h2>
             <p class="text-gray-600 mb-4">以下のボタンから閲覧したい月の予定表を選択してください。下に予定表が表示されます。</p>
-
             <div class="flex flex-wrap gap-3 mb-6" id="pdfSelectorContainer"></div>
-
             <div id="pdfViewerContainer" class="mt-8 border-4 border-blue-600 rounded-xl overflow-hidden shadow-2xl bg-gray-100">
                 <iframe 
                     id="pdfViewerFrame" 
@@ -233,12 +328,10 @@
                 </iframe>
                 <div id="pdfCalloutOverlay"></div>
             </div>
-            
             <p class="mt-4 text-center">
                 <a id="pdfDownloadLink" href="#" target="_blank" class="inline-block px-5 py-2 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition duration-150 shadow-md">閲覧できない場合は、現在選択中のPDFを新しいタブで開きます</a>
             </p>
         </section>
-
         <section id="weekly-practice" class="section-anchor mb-12 p-6 bg-white rounded-xl shadow-lg border border-blue-200">
             <h2 class="text-3xl font-bold text-blue-700 mb-6 border-b-2 border-blue-300 pb-2">
                 週間練習予定
@@ -246,12 +339,10 @@
             <div id="practice-schedule-container" class="grid grid-cols-1 lg:grid-cols-8 gap-2"></div>
             <p class="mt-4 text-sm text-gray-500">※土・日・祝は地域指導員による指導です。<br/>※大会前や学校行事により変更になる場合があります。詳細は月予定表を確認してください。</p>
         </section>
-
         <section id="results" class="section-anchor mb-12 p-6 bg-white rounded-xl shadow-lg border border-blue-200">
             <h2 class="text-3xl font-bold text-blue-700 mb-6 border-b-2 border-blue-300 pb-2">
                 大会結果・実績
             </h2>
-
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
 
                 <!-- 結果カード -->
@@ -305,7 +396,7 @@
                     </p>
                     <div class="mt-4 border-t pt-3 border-blue-200">
                         <p class="text-base text-gray-700 font-semibold mb-1">【団体戦】</p>
-                        <p class="text-lg text-blue-700 font-bold ml-2">Eブロック ベスト４（都大会出場）</p>
+                        <p class="text-lg text-blue-700 font-bold ml-2">Eブロック ベスト4（都大会出場）</p>
                     </div>
                 </div>
 
@@ -343,19 +434,15 @@
                     </div>
                 </div>
             </div>
-
             <div class="mt-8 p-4 bg-blue-100 border-l-4 border-blue-500 text-blue-800 rounded-lg">
                 <p class="font-semibold text-center">今後の大会での活躍にもご期待ください！</p>
             </div>
         </section>
-        
         <section id="schedule" class="section-anchor mb-12 p-4 sm:p-6 bg-white rounded-xl shadow-lg border border-blue-200">
             <h2 class="text-2xl sm:text-3xl font-bold text-blue-700 mb-4 border-b-2 border-blue-300 pb-2">
                 令和8年度 大会予定
             </h2>
-
             <div id="tournament-container"></div>
-
             <p class="mt-4 text-sm text-gray-500">※詳細はミーティングで冊子を配布します。</p>
             <div class="mt-6 text-center">
                 <a href="https://www.tokyo-ctr-badminton.com/" class="inline-block px-4 py-2 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition duration-150 shadow-md">
@@ -363,13 +450,11 @@
                 </a>
             </div>
         </section>
-
         <section id="checklist" class="section-anchor mb-12 p-6 bg-white rounded-xl shadow-lg border border-blue-200">
             <h2 class="text-3xl font-bold text-blue-700 mb-6 border-b-2 border-blue-300 pb-2">
                 大会の持ち物 チェックリスト
             </h2>
             <p class="text-gray-600 mb-6">大会前日の最終確認にご利用ください。忘れ物のないように注意しましょう。</p>
-
             <div id="checklistContainer" class="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <div class="bg-blue-200 p-4 rounded-lg shadow-inner border border-blue-200">
                     <h3 class="text-xl font-semibold text-blue-700 mb-3 border-b border-blue-300 pb-2">出場生徒</h3>
@@ -387,9 +472,7 @@
                     </ul>
                 </div>
             </div>
-
             <p class="text-gray-600 mb-6">服装は練習着・体操服、短パン、必要に応じてジャージ・ウィンドブレーカーです。<br />応援生徒も引率の有無にかかわらず、学校指定の服装で来てください。</p>
-
             <div class="mt-6 flex flex-col sm:flex-row items-center justify-between">
                 <button 
                     id="resetChecklistBtn"
@@ -400,23 +483,20 @@
                 <p id="resetMessage" class="mt-3 sm:mt-0 text-blue-600 font-bold hidden"></p>
             </div>
         </section>
-
     </main>
-
     <footer class="bg-gray-800 text-white py-6 mt-10">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-sm">
-            &copy; 2025 久保田【バドミントン部】
+            &copy; 2025 久保田【男子バドミントン部】
         </div>
     </footer>
-
     <script type="module">
         let currentChecklist = {};
         // ------------------------------ バナーの編集 ------------------------------
+        // trueにすると表示、falseにすると非表示
         const showAlertBanner = false;
         const alertConfig = {
-            message: "保護者会を5月16日（土）13:30から行います。",
+            message: "〇月〇日（〇）〇:〇〇から〇〇を行います。",
         };
-
         // ------------------------------ 月間練習予定 ------------------------------
         const pdfDocuments = [
             {
@@ -424,11 +504,10 @@
                 url: "https://shin-11111111.github.io/shin_gijyutu/club/1.pdf#navpanes=0",
                 changes: [
                     // 不要になったらこの行を削除するかコメントアウト
-                    //{ top: "90%", left: "60%", text: "8/30 13:00～に変更" },
+                    //{ text: "〇/〇 〇〇:〇〇～に変更" },
                 ]
             },
         ];
-
         // ------------------------------ チェックリスト ------------------------------
         const defaultChecklistItems = {
             equipment: [
@@ -455,7 +534,6 @@
                 { id: '17', label: '(雨天時)折り畳み傘・傘袋・着替えの靴下・着替え', checked: false },
             ]
         };
-
         // ------------------------------ 大会予定 ------------------------------
         const tournamentSchedule = [
             { name: "選手権大会", team: "6/28", individual: "6/14〜", metro: "7/21", note: "" },
@@ -463,7 +541,6 @@
             { name: "新人大会", team: "11/1〜", individual: "11/3〜", metro: "11/21〜", note: "" },
             { name: "冬季大会", team: "行われません", individual: "【1部】12/19〜<br>【2部】1/31", metro: "1/17〜", note: "都大会予選は1部大会のみ" }
         ];
-
         // ------------------------------ 週間練習予定 ------------------------------
         const weeklyPracticeData = [
             { day: "月", content: "練習", place: "体育館・小学校体育館", color: "bg-blue-50", textColor: "text-blue-700" },
@@ -475,18 +552,14 @@
             { day: "日", content: "練習（どちらか）", place: "体育館", color: "bg-red-50", textColor: "text-red-700" },
             { day: "祝", content: "練習", place: "体育館", color: "bg-red-50", textColor: "text-red-700" },
         ];
-
         function renderWeeklyPractice() {
             const container = document.getElementById('practice-schedule-container');
             if (!container) return;
-
             container.innerHTML = weeklyPracticeData.map(item => {
                 const dayLabel = item.day === '祝' ? '祝' : item.day;
-
                 let dayBgColor = "bg-gray-700";
                 if (item.day === '日' || item.day === '祝') dayBgColor = "bg-red-500";
                 if (item.day === '土') dayBgColor = "bg-blue-500";
-
                 return `
                     <div class="${item.color} border border-blue-100 rounded-lg overflow-hidden shadow-sm flex flex-row lg:flex-col items-center text-sm">
                         <div class="${dayBgColor} text-white font-bold py-3 lg:py-1 w-14 lg:w-full text-center shrink-0">
@@ -494,10 +567,10 @@
                         </div>
 
                         <div class="flex flex-1 items-center px-4 py-2 gap-2 lg:flex-col lg:justify-center lg:gap-1 w-full">
-                            <div class="w-[50%] lg:w-auto font-extrabold ${item.textColor} whitespace-nowrap text-left lg:text-center">
+                            <div class="w-[50%] lg:w-auto font-extrabold ${item.textColor} whitespace-nowrap lg:whitespace-normal text-left lg:text-center">
                                 ${item.content}
                             </div>
-                            <div class="w-[50%] lg:w-auto text-xs text-gray-500 text-right lg:text-center whitespace-nowrap">
+                            <div class="w-[50%] lg:w-auto text-xs text-gray-500 text-right lg:text-center whitespace-nowrap lg:whitespace-normal">
                                 ${item.place}
                             </div>
                         </div>
@@ -505,58 +578,46 @@
                 `;
             }).join('');
         }
-
         function hideAlert() {
             const banner = document.getElementById('alertBanner');
             if (!banner) return;
-
             banner.style.opacity = '0';
             setTimeout(() => {
                 banner.classList.add('hidden');
                 updateBannerPosition();
             }, 300);
         }
-
         function displayPdf(doc, buttonElement) {
             const iframeElement = document.getElementById('pdfViewerFrame');
             const downloadLinkElement = document.getElementById('pdfDownloadLink');
             const buttons = document.querySelectorAll('.pdf-button');
-
             buttons.forEach(btn => btn.classList.remove('active'));
             if (buttonElement) buttonElement.classList.add('active');
-
             iframeElement.src = doc.url;
             if (downloadLinkElement) {
                 downloadLinkElement.href = doc.url;
             }
-
             renderPdfCallouts(doc.changes || []);
         }
-
         function renderPdfCallouts(changes) {
             const overlay = document.getElementById('pdfCalloutOverlay');
             if (!overlay) return;
             overlay.innerHTML = '';
-
             changes.forEach(change => {
                 const callout = document.createElement('div');
                 callout.className = 'pdf-callout';
                 callout.style.top = change.top;
                 callout.style.left = change.left;
-
                 const bubble = document.createElement('div');
                 bubble.className = 'pdf-callout-bubble';
                 bubble.textContent = change.text;
-
                 callout.appendChild(bubble);
                 overlay.appendChild(callout);
             });
         }
-
         function initializePdfSelector() {
             const container = document.getElementById('pdfSelectorContainer');
             container.innerHTML = '';
-            
             if (pdfDocuments.length > 0) {
                 pdfDocuments.forEach((doc, index) => {
                     const button = document.createElement('button');
@@ -564,46 +625,40 @@
                     button.className = "pdf-button px-4 py-2 text-sm bg-blue-100 text-blue-800 font-semibold rounded-lg hover:bg-blue-200 transition duration-150 shadow-md transform hover:scale-[1.01] active:scale-[0.99]";
                     button.onclick = () => displayPdf(doc, button);
                     container.appendChild(button);
-
                     if (index === 0) displayPdf(doc, button);
                 });
             }
         }
-
         function renderChecklist(checklistData) {
             ['equipment', 'clothing', 'documents'].forEach(category => {
                 const ul = document.getElementById(`list-${category}`);
                 if (!ul) return;
                 ul.innerHTML = '';
-                
                 checklistData[category].forEach(item => {
                     const li = document.createElement('li');
                     li.className = "flex items-center space-x-3";
-                    
                     const checkbox = document.createElement('input');
                     checkbox.type = 'checkbox';
                     checkbox.checked = item.checked;
                     checkbox.className = "h-5 w-5 text-blue-600 cursor-pointer";
+                    checkbox.id = `check-${item.id}`;
                     checkbox.addEventListener('change', (e) => {
                         item.checked = e.target.checked;
-                        renderChecklist(currentChecklist);
+                        label.className = `cursor-pointer ${item.checked ? 'line-through text-gray-400' : 'text-gray-900 font-medium'}`;
                     });
-
                     const label = document.createElement('label');
+                    label.htmlFor = checkbox.id;
                     label.textContent = item.label;
                     label.className = `cursor-pointer ${item.checked ? 'line-through text-gray-400' : 'text-gray-900 font-medium'}`;
-                    
                     li.appendChild(checkbox);
                     li.appendChild(label);
                     ul.appendChild(li);
                 });
             });
         }
-
         function renderTournamentSchedule() {
             const container = document.getElementById('tournament-container');
             if (!container) return;
-
             let mobileHtml = `<div class="grid grid-cols-1 gap-4 md:hidden">`;
             tournamentSchedule.forEach(item => {
                 mobileHtml += `
@@ -623,7 +678,6 @@
                     </div>`;
             });
             mobileHtml += `</div>`;
-
             let pcHtml = `
                 <div class="hidden md:block overflow-x-auto shadow-md rounded-xl border border-blue-200">
                     <table class="min-w-full divide-y divide-blue-100">
@@ -636,11 +690,9 @@
                             </tr>
                         </thead>
                         <tbody class="bg-white divide-y divide-blue-50">`;
-            
             tournamentSchedule.forEach((item, index) => {
                 const rowBg = index % 2 === 0 ? 'bg-white' : 'bg-blue-50/40';
                 const metroBg = index % 2 === 0 ? 'bg-blue-100/50' : 'bg-blue-100';
-                
                 pcHtml += `
                     <tr class="${rowBg} hover:bg-blue-50 transition duration-150">
                         <td class="px-6 py-4 font-bold text-gray-900 text-base">
@@ -653,39 +705,28 @@
                     </tr>`;
             });
             pcHtml += `</tbody></table></div>`;
-
             container.innerHTML = mobileHtml + pcHtml;
         }
-
         function getScrollOffset() {
             const nav = document.getElementById('main-nav');
             const banner = document.getElementById('alertBanner');
             const bannerContainer = document.getElementById('alertBannerContainer');
-            
-            let offset = nav ? nav.getBoundingClientRect().bottom : 0;
-            
+            let offset = 0;
             if (banner && !banner.classList.contains('hidden')) {
                 const bannerHeight = bannerContainer.getBoundingClientRect().height;
                 offset += bannerHeight;
             }
-            
             return offset;
         }
-
         function setupSmoothScroll() {
             const navLinks = document.querySelectorAll('#main-nav a');
-
             navLinks.forEach(link => {
                 link.addEventListener('click', (e) => {
                     e.preventDefault();
                     const targetId = link.getAttribute('href');
                     const targetElement = document.querySelector(targetId);
-
                     if (targetElement) {
-                        const elementPosition = targetElement.getBoundingClientRect().top;
-                        const totalHeaderHeight = getScrollOffset();
-                        const offsetPosition = elementPosition + window.pageYOffset - totalHeaderHeight - 10;
-
+                        const offsetPosition = targetElement.offsetTop - getScrollOffset() - 10;
                         window.scrollTo({
                             top: offsetPosition,
                             behavior: 'smooth'
@@ -694,49 +735,38 @@
                 });
             });
         }
-
         function updateBannerPosition() {
             const nav = document.getElementById('main-nav');
             const banner = document.getElementById('alertBannerContainer');
-            
             if (nav && banner) {
                 const navHeight = nav.getBoundingClientRect().height;
                 const navTop = parseInt(window.getComputedStyle(nav).top);
-                
-                banner.style.top = `${navTop + navHeight}px`;
+                banner.style.top = '0px';
             }
         }
-
         function initializeApp() {
             currentChecklist = JSON.parse(JSON.stringify(defaultChecklistItems));
-            
             renderChecklist(currentChecklist);
             initializePdfSelector();
             renderWeeklyPractice();
             renderTournamentSchedule();
-
             setupSmoothScroll();
-
             setupRevealAnimation();
             setupDarkMode();
-
             const bannerContainer = document.getElementById('alertBannerContainer');
             const banner = document.getElementById('alertBanner');
             const messageElement = document.getElementById('alertMessage');
-            
             if (showAlertBanner) {
                 messageElement.textContent = alertConfig.message;
                 banner.classList.remove('hidden');
                 bannerContainer.style.display = 'block';
             }
-
             document.getElementById('closeAlertBtn')?.addEventListener('click', hideAlert);
             document.getElementById('resetChecklistBtn')?.addEventListener('click', () => {
                 Object.keys(currentChecklist).forEach(cat => {
                     currentChecklist[cat].forEach(i => i.checked = false);
                 });
                 renderChecklist(currentChecklist);
-                
                 const msg = document.getElementById('resetMessage');
                 if (msg) {
                     msg.textContent = "リセットされました";
@@ -747,7 +777,6 @@
             updateBannerPosition();
             window.addEventListener('resize', updateBannerPosition);
         }
-
         function setupRevealAnimation() {
             const observer = new IntersectionObserver((entries) => {
                 entries.forEach(entry => {
@@ -758,40 +787,47 @@
                     }
                 });
             }, { threshold: 0.1 });
-
             const sections = document.querySelectorAll('section');
-            
             sections.forEach((section, index) => {
                 section.classList.add('reveal');
-
-                if (index < 4) {
-                    setTimeout(() => {
-                        section.classList.add('active');
-                    }, index * 200); 
-                }
-
                 observer.observe(section);
             });
         }
-
         function setupDarkMode() {
             const btn = document.getElementById('darkModeToggle');
-            
-            const savedTheme = localStorage.getItem('theme');
-            if (savedTheme === 'dark') {
-                document.documentElement.classList.add('dark');
-            } else {
-                document.documentElement.classList.remove('dark');
-            }
-
-            btn.addEventListener('click', () => {
+            document.documentElement.classList.remove('dark');
+            btn?.addEventListener('click', () => {
                 document.documentElement.classList.toggle('dark');
                 const isDark = document.documentElement.classList.contains('dark');
                 localStorage.setItem('theme', isDark ? 'dark' : 'light');
             });
         }
-
         document.addEventListener('DOMContentLoaded', initializeApp);
         </script>
+<div id="progress"></div>
+<script>
+addEventListener('scroll',()=>{const m=document.documentElement.scrollHeight-innerHeight;
+  document.getElementById('progress').style.transform=`scaleX(${m?scrollY/m:0})`;},{passive:true});
+addEventListener('click',e=>{
+  if(!e.target.closest('button,#main-nav a')||!e.detail||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  for(let i=0;i<8;i++){const p=document.createElement('span');p.className='burst';p.textContent='🏸';
+    p.style.cssText=`left:${e.clientX}px;top:${e.clientY}px;--x:${Math.cos(i*.785)*70}px;--y:${Math.sin(i*.785)*70}px`;
+    document.body.appendChild(p);setTimeout(()=>p.remove(),700);}
+});
+</script>
+<button id="totop" type="button">▲ 目次へ</button>
+<script>
+addEventListener('load',()=>{
+  const d='日月火水木金土'[new Date().getDay()];
+  document.querySelectorAll('#practice-schedule-container>*').forEach(c=>{if(c.firstElementChild.textContent.trim()[0]===d)c.classList.add('today')});
+});
+const top_=document.getElementById('totop');
+addEventListener('scroll',()=>top_.classList.toggle('show',scrollY>500),{passive:true});
+top_.addEventListener('click',()=>scrollTo({top:0,behavior:'smooth'}));
+document.querySelectorAll('#main-nav a').forEach(a=>a.addEventListener('click',()=>{
+  const t=document.querySelector(a.getAttribute('href'));
+  t.classList.remove('here');void t.offsetWidth;t.classList.add('here');
+}));
+</script>
 </body>
 </html>
